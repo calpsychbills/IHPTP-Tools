@@ -421,6 +421,14 @@ svg text.said{outline:none;fill:#c94a2b!important}
 .learn2 .lk{display:grid;gap:12px;max-width:68ch}.learn2 .lk>*{margin:0}
 @media(min-width:900px){.learn2 .lk{grid-template-columns:1fr 1fr;max-width:none}.learn2 .lk>:only-child{grid-column:1/-1;max-width:68ch}}
 </style>
+
+<style>
+.hmap{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:620px}
+@media(max-width:600px){.hmap{grid-template-columns:1fr;max-width:320px;margin-inline:auto}}
+.hmap .fig{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;cursor:crosshair}
+.mphb{margin-top:12px}.mphb .zone{flex:1 1 140px;display:grid;gap:2px;justify-items:center;text-align:center}.mphb .zone small{color:var(--mute);font-weight:400}
+.zres ul{margin:6px 0 0;padding-inline-start:20px}.zres li{margin-bottom:4px}
+</style>
 <section class="view" id="v-tool">
  <div class="ws-top"><button class="btn ghost" id="backAll">All tools</button><span class="muted small" id="wsMeta"></span></div>
  <h2 id="wsTitle" style="margin-top:14px"></h2>
@@ -1451,20 +1459,27 @@ function stonesTry(el,A){
  el.querySelector('#pc').oninput=e=>{A.pcheer=e.target.value;draw()};el.querySelector('#pco').oninput=e=>{A.pcoach=e.target.value;save()};draw();
 }
 const HZ=[['band','Both sides, like a band','often tension-type'],['left','Left side','often migraine'],['right','Right side','often migraine'],['eye','Around one eye','can be cluster'],['neck','Back of the head and neck','often tension-type']];
+const headSVG=(view,id)=>{const back=view==='b';return `<svg viewBox="0 0 260 300" role="img" aria-label="${back?'Back':'Front'} of the head. Tap where it hurts." data-hv="${view}"><defs><linearGradient id="${id}s" x1="0" x2="1"><stop offset="0" stop-color="#dfe7f0"/><stop offset=".5" stop-color="#f8fafc"/><stop offset="1" stop-color="#dfe7f0"/></linearGradient><radialGradient id="${id}h"><stop offset="0" stop-color="#c94a2b" stop-opacity=".85"/><stop offset=".6" stop-color="#e0734f" stop-opacity=".45"/><stop offset="1" stop-color="#f2a98c" stop-opacity="0"/></radialGradient><clipPath id="${id}c"><path d="M130 24C176 24 206 58 206 112C206 168 178 214 130 214C82 214 54 168 54 112C54 58 84 24 130 24Z"/><path d="M104 190H156V246H104Z"/><path d="M18 300C22 264 50 248 94 240L108 226H152L166 240C210 248 238 264 242 300Z"/></clipPath></defs>
+ <g fill="url(#${id}s)" stroke="#8fa3b8" stroke-width="2.5" stroke-linejoin="round"><path d="M18 300C22 264 50 248 94 240L108 226H152L166 240C210 248 238 264 242 300Z"/><path d="M104 188H156V242Q130 254 104 242Z"/>${back?'':'<path d="M54 110C46 108 42 118 44 130C46 144 52 152 58 150"/><path d="M206 110C214 108 218 118 216 130C214 144 208 152 202 150"/>'}<path d="M130 24C176 24 206 58 206 112C206 168 178 214 130 214C82 214 54 168 54 112C54 58 84 24 130 24Z"/></g>
+ <g fill="none" stroke="#a9b8c8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${back?'<path d="M60 92Q70 34 130 30Q190 34 200 92" stroke-opacity=".6"/><path d="M84 176Q130 196 176 176" stroke-opacity=".6"/><path d="M130 40V200" stroke-dasharray="2 6" stroke-opacity=".6"/><path d="M118 262L130 254L142 262" stroke-opacity=".6"/>':'<path d="M62 86Q72 38 130 34Q188 38 198 86" stroke-opacity=".55"/><path d="M86 104Q100 98 114 103M146 103Q160 98 174 104"/><path d="M88 120Q100 126 112 120M148 120Q160 126 172 120"/><path d="M130 116V152Q130 158 123 159"/><path d="M114 180Q130 186 146 180"/>'}</g>
+ <g clip-path="url(#${id}c)" data-spots></g><text x="130" y="292" text-anchor="middle" font-size="14" font-weight="700" fill="#556373">${back?'Back':'Front'}</text></svg>`};
+const zoneOf=p=>{const dx=p.x-130;if(p.v==='b')return p.y>188?'neck':'back';if(p.y>188)return 'neck';if(Math.hypot(Math.abs(dx)-30,p.y-118)<22)return dx<0?'eyeR':'eyeL';if(p.y<92)return Math.abs(dx)<40?'forehead':dx<0?'topR':'topL';if(Math.abs(dx)>42)return dx<0?'sideR':'sideL';return 'face'};
+const ZN={forehead:'forehead',topR:'top right of the head',topL:'top left of the head',sideR:'right temple',sideL:'left temple',eyeR:'around the right eye',eyeL:'around the left eye',face:'middle of the face',back:'back of the head',neck:'neck'};
 function headMap(el,A){
- A.hzone=A.hzone||[];
- el.innerHTML=`<h3>Where does it hurt?</h3><p>Tap the areas where your headaches usually hurt. Tap again to undo.</p><div class="learn" style="align-items:start"><div id="hm" class="fig"></div><div><div class="row">${HZ.map(([k,l])=>`<button class="chip" data-hz="${k}" aria-pressed="${A.hzone.includes(k)}">${l}</button>`).join('')}</div><div id="hs" style="margin-top:12px"></div></div></div>`;
- const draw=()=>{
-  const id=gid(),on=k=>A.hzone.includes(k)?`fill="url(#${id}h)" stroke="#c94a2b" stroke-opacity=".5" stroke-width="1.5"`:'fill="#fff" fill-opacity=".001" stroke="#9fb0c2" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="4 4"';
-  el.querySelector('#hm').innerHTML=`<svg viewBox="0 0 260 300" role="img" aria-label="Head map"><defs><linearGradient id="${id}s" x1="0" x2="1"><stop offset="0" stop-color="#dfe7f0"/><stop offset=".5" stop-color="#f8fafc"/><stop offset="1" stop-color="#dfe7f0"/></linearGradient><radialGradient id="${id}h"><stop offset="0" stop-color="#c94a2b" stop-opacity=".8"/><stop offset=".75" stop-color="#e0734f" stop-opacity=".45"/><stop offset="1" stop-color="#f2a98c" stop-opacity=".15"/></radialGradient></defs>
-  <g fill="url(#${id}s)" stroke="#8fa3b8" stroke-width="3" stroke-linejoin="round"><path d="M20 300C24 262 52 246 96 238L108 222H152L164 238C208 246 236 262 240 300Z"/><path d="M106 196H154V240Q130 252 106 240Z"/><ellipse cx="48" cy="132" rx="11" ry="20"/><ellipse cx="212" cy="132" rx="11" ry="20"/><path d="M130 22C178 22 210 56 210 112C210 172 178 222 130 222C82 222 50 172 50 112C50 56 82 22 130 22Z"/></g>
-  <g fill="none" stroke="#9fb0c2" stroke-width="2" stroke-linecap="round"><path d="M84 116Q100 108 114 116M146 116Q160 108 176 116"/><path d="M130 124V156Q130 162 122 162"/><path d="M112 184Q130 192 148 184"/><path d="M58 92Q70 40 130 36Q190 40 202 92" stroke-opacity=".5"/></g>
-  <g class="hz"><path data-hzs="band" d="M56 70Q130 40 204 70V94Q130 70 56 94Z" ${on('band')}/><ellipse data-hzs="left" cx="66" cy="122" rx="16" ry="28" ${on('left')}/><ellipse data-hzs="right" cx="194" cy="122" rx="16" ry="28" ${on('right')}/><circle data-hzs="eye" cx="160" cy="120" r="22" ${on('eye')}/><path data-hzs="neck" d="M100 200H160V242Q130 256 100 242Z" ${on('neck')}/></g></svg>`;
-  const hints=[...new Set(HZ.filter(z=>A.hzone.includes(z[0])).map(z=>z[2]))];
-  el.querySelector('#hs').innerHTML=hints.length?`<div class="zres" style="--c:#a3324f"><p>This pattern is <b>${hints.join(', or ')}</b>.</p><p class="small muted">Only your care team can tell your headache type. Share this map with them.</p></div>`:'';
-  el.querySelectorAll('[data-hzs]').forEach(z=>z.onclick=()=>tog(z.dataset.hzs))};
- const tog=k=>{A.hzone=A.hzone.includes(k)?A.hzone.filter(x=>x!==k):[...A.hzone,k];save();el.querySelectorAll('[data-hz]').forEach(b=>b.setAttribute('aria-pressed',A.hzone.includes(b.dataset.hz)));draw()};
- el.querySelectorAll('[data-hz]').forEach(b=>b.onclick=()=>tog(b.dataset.hz));draw();
+ A.hpts=A.hpts||[];
+ el.innerHTML=`<h3>Where does it hurt?</h3><p>Tap the pictures to mark where your headaches usually hurt. Tap a mark again to remove it.</p><div class="hmap"><div class="fig" data-hf="f"></div><div class="fig" data-hf="b"></div></div><div class="row" style="margin-top:8px"><button class="btn ghost sm" id="hclr">Clear marks</button><span class="small muted">The picture faces you, so your right side is on the left.</span></div><div id="hs" aria-live="polite" style="margin-top:12px"></div>`;
+ const ids={f:gid(),b:gid()};
+ el.querySelector('[data-hf="f"]').innerHTML=headSVG('f',ids.f);el.querySelector('[data-hf="b"]').innerHTML=headSVG('b',ids.b);
+ const draw=()=>{['f','b'].forEach(v=>{el.querySelector(`[data-hf="${v}"] [data-spots]`).innerHTML=A.hpts.map((p,i)=>p.v!==v?'':`<g data-hp="${i}" style="cursor:pointer"><circle cx="${p.x}" cy="${p.y}" r="26" fill="url(#${ids[v]}h)"/><circle cx="${p.x}" cy="${p.y}" r="5" fill="#9a3219" stroke="#fff" stroke-width="2"/></g>`).join('')});
+  const Z=[...new Set(A.hpts.map(zoneOf))],sides=new Set(Z.map(z=>/R$/.test(z)?'R':/L$/.test(z)?'L':z==='forehead'||z==='back'||z==='face'?'both':'').filter(Boolean));
+  A.hzone=[...new Set(Z.map(z=>z==='forehead'?'band':/^eye/.test(z)?'eye':/R$/.test(z)?'right':/L$/.test(z)?'left':z==='neck'||z==='back'?'neck':''))].filter(Boolean);save();
+  let hint='';if(Z.length){const eyes=Z.every(z=>/^eye/.test(z))&&!(Z.includes('eyeR')&&Z.includes('eyeL'));const one=!sides.has('both')&&sides.size===1;
+   hint=eyes?'Pain around one eye <b>can be cluster headache</b>.':one?'Pain on one side is <b>often migraine</b>.':(Z.includes('neck')||Z.includes('back')||sides.has('both')||sides.size>1)?'Pain on both sides, across the forehead, or at the back of the head and neck is <b>often tension-type</b>.':''}
+  el.querySelector('#hs').innerHTML=Z.length?`<div class="zres" style="--c:#a3324f"><p style="margin-top:0">You marked: <b>${Z.map(z=>ZN[z]).join(', ')}</b>.</p>${hint?`<p>${hint}</p>`:''}<p class="small muted" style="margin:0">Only your care team can tell your headache type. Show them this map.</p></div>`:''};
+ el.querySelectorAll('[data-hv]').forEach(svg=>svg.addEventListener('click',e=>{const hp=e.target.closest('[data-hp]');if(hp){A.hpts.splice(+hp.dataset.hp,1);draw();return}
+  const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());if(q.y>286)return;
+  if(A.hpts.length>=12){toast('That is a lot of marks. Remove one to add another.');return}A.hpts.push({v:svg.dataset.hv,x:Math.round(q.x),y:Math.round(q.y)});draw()}));
+ el.querySelector('#hclr').onclick=()=>{A.hpts=[];draw()};draw();
 }
 function headDiary(el,A){
  A.hlog=A.hlog||[];let tags=[];
@@ -1599,7 +1614,7 @@ stepAt('assert',3,{s:3,t:'custom',run:assertTry2});
 stepAt('values',2,{s:3,t:'custom',run:valueRate2});
 stepAt('chain',1,{s:3,t:'custom',run:chainTry2});
 wrapMine('grief',(A,it)=>[['Who or what I am grieving',A.gname],...it]);
-wrapMine('headache',(A,it)=>[...it.slice(0,1),['Where it hurts',list(HZ.filter(z=>(A.hzone||[]).includes(z[0])).map(z=>z[1]))],...it.slice(1),['Headache diary',(A.hlog||[]).length?`${A.hlog.length} logged`:'']]);
+wrapMine('headache',(A,it)=>[...it.slice(0,1),['Where it hurts',list([...new Set((A.hpts||[]).map(zoneOf))].map(z=>ZN[z]))],...it.slice(1),['Headache diary',(A.hlog||[]).length?`${A.hlog.length} logged`:'']]);
 wrapMine('lovemap',(A,it)=>[...it,['This week',A.lmratio]]);
 wrapMine('plate',(A,it)=>[...it.slice(0,1),['My usual plate',list(Object.values(A.pl||{}).flat())],...it.slice(1)]);
 wrapMine('persist',(A,it)=>it);
@@ -1609,6 +1624,27 @@ let _gid=0;const gid=()=>'r'+(++_gid);
 const stoneG=(x,y,c,id,rx=44)=>`<ellipse cx="${x+3}" cy="${y+7}" rx="${rx}" ry="15" fill="#0f2a44" opacity=".18"/><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="16" fill="url(#${id}${c==='#1d6e8a'?'t':c==='#1d3f66'?'n':'g'})"/><ellipse cx="${x-10}" cy="${y-6}" rx="${rx*.45}" ry="4" fill="#fff" opacity=".28"/>`;
 const stoneDefs=id=>`<radialGradient id="${id}t" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#3d97b3"/><stop offset="1" stop-color="#155a71"/></radialGradient><radialGradient id="${id}n" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#3a6596"/><stop offset="1" stop-color="#14304f"/></radialGradient><radialGradient id="${id}g" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#eef2f6"/><stop offset="1" stop-color="#c3ced9"/></radialGradient><linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d7e8f5"/><stop offset="1" stop-color="#a9c8e2"/></linearGradient>`;
 const waterG=(id,y0)=>`<path d="M0 ${y0}Q130 ${y0-30} 260 ${y0}T520 ${y0-10}V400H0Z" fill="url(#${id}w)"/>${[0,1,2].map(i=>`<path d="M${30+i*170} ${y0+22+i*6}q14 -6 28 0t28 0" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>`).join('')}`;
+
+/* ---------- migraine phases ---------- */
+const MPH=[['pro','Prodrome','The warning','A few hours to 2 days before',['Yawning a lot','Food cravings','Mood changes, irritable or low','Stiff neck','Trouble focusing','Very tired','Thirsty, or peeing more','Sensitive to light or sound'],['Notice your early signs. This is your best chance to act.','Keep meals, water and sleep regular. Plan a calmer day.','Ask your care team if your medicine can be taken this early.'],'#6a4c9c'],
+['aura','Aura','For some people','5 to 60 minutes',['Zigzag or shimmering lights','A blind spot','Tingling that spreads, often in a hand or face','Trouble finding words'],['Stop and get somewhere safe. Do not drive.','Move to a quiet, dim place.','Take your migraine medicine if your plan says to.'],'#1d6e8a'],
+['head','Headache','The attack','4 to 72 hours if not treated',['Throbbing or pounding pain','Often on one side','Worse with moving','Nausea or throwing up','Light, sound or smells bother you'],['Take your migraine medicine early, as prescribed. It works best before the pain peaks.','Rest in a dark, quiet room.','A cold pack on your head or neck.','Slow breathing and relaxing your shoulders.','Small sips of water.'],'#a3324f'],
+['post','Postdrome','The migraine hangover','A few hours to 2 days after',['Drained or very tired','Foggy thinking','Achy or sore','Low mood, or sometimes upbeat'],['Go easy. Return to activity slowly.','Drink water and eat regular meals.','Write the migraine in your headache diary.'],'#556373']];
+function migPhases(el,A){
+ A.mph=A.mph||'pro';A.hwarn=A.hwarn||[];
+ el.innerHTML=`<h3>The 4 phases of a migraine</h3><p>A migraine is more than a headache. Many migraines move through up to 4 phases. Not everyone has every phase, and it can change from one migraine to the next. Tap a phase to learn what to notice and what helps.</p><div class="fig dg" id="mpv"></div><div class="row mphb">${MPH.map(([k,n,,t,,,c])=>`<button class="zone" data-mph="${k}" style="--c:${c}" aria-pressed="${A.mph===k}"><b>${n}</b><small>${t}</small></button>`).join('')}</div><div id="mpx"></div><div class="grp" style="margin-top:16px"><b>My early warning signs</b><p class="small muted" style="margin:4px 0 8px">Tap the signs you notice before a migraine. Spotting them early gives you time to act.</p><div class="row">${[...MPH[0][4],...MPH[1][4]].map(x=>`<button class="chip" data-hw="${esc(x)}" aria-pressed="${A.hwarn.includes(x)}">${esc(x)}</button>`).join('')}</div></div>`;
+ const X=[20,190,250,420,500];
+ const draw=()=>{const id=gid(),cur=MPH.find(m=>m[0]===A.mph);save();
+  el.querySelector('#mpv').innerHTML=`<svg viewBox="0 0 520 230" role="img" aria-label="Migraine timeline. ${cur[1]}: ${cur[3]}"><defs><linearGradient id="${id}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a3324f" stop-opacity=".35"/><stop offset="1" stop-color="#a3324f" stop-opacity="0"/></linearGradient></defs>${MPH.map((m,i)=>`<rect x="${X[i]}" y="20" width="${X[i+1]-X[i]-3}" height="150" rx="10" fill="${m[6]}" fill-opacity="${m[0]===A.mph?.16:.05}" stroke="${m[0]===A.mph?m[6]:'none'}" stroke-width="2" data-mph="${m[0]}" style="cursor:pointer"/>`).join('')}
+  <path d="M20 160C70 158 120 150 190 140C205 132 215 150 230 132C240 118 246 120 250 110C280 40 320 34 360 50C390 64 405 100 420 120C450 140 480 150 500 158V170H20Z" fill="url(#${id}a)"/><path d="M20 160C70 158 120 150 190 140C205 132 215 150 230 132C240 118 246 120 250 110C280 40 320 34 360 50C390 64 405 100 420 120C450 140 480 150 500 158" stroke="#a3324f" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <path d="M202 58l8 -10l8 10l8 -10l8 10" stroke="#1d6e8a" stroke-width="2.5" fill="none" stroke-linejoin="round"/><text x="335" y="30" text-anchor="middle" font-size="12.5" font-weight="700" fill="#8f2a45">Treat early, before the peak</text><path d="M290 36L274 56" stroke="#8f2a45" stroke-width="2"/>
+  ${MPH.map((m,i)=>{const cx=(X[i]+X[i+1]-3)/2;return `<text x="${cx}" y="190" text-anchor="middle" font-size="${i===1?12.5:14}" font-weight="700" fill="${m[6]}">${m[1]}</text>${wrapAll(m[3],i===1?10:20).slice(0,2).map((l,j)=>`<text x="${cx}" y="${207+j*14}" text-anchor="middle" font-size="11.5" fill="#556373">${l}</text>`).join('')}`}).join('')}</svg>`;
+  el.querySelectorAll('[data-mph]').forEach(b=>{if(b.tagName==='BUTTON')b.setAttribute('aria-pressed',b.dataset.mph===A.mph);b.onclick=()=>{A.mph=b.dataset.mph;draw()}});
+  el.querySelector('#mpx').innerHTML=`<div class="zres" style="--c:${cur[6]}"><p style="margin-top:0"><b>${cur[1]}: ${cur[2].toLowerCase()}.</b> Timing: ${cur[3].toLowerCase()}.</p><div class="nodes"><div><b>What you may notice</b><ul>${cur[4].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><b>What can help now</b><ul>${cur[5].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>${cur[0]==='aura'?`<div class="lnote">${ic('info',20)}<div><b>Call 911</b> if you have sudden weakness on one side, a drooping face, or trouble speaking. Also get emergency care if an aura is new or different for you, or lasts more than an hour. A stroke can look like an aura.</div></div>`:''}${cur[0]==='head'?`<p class="small muted" style="margin-bottom:0">Taking pain medicine for headaches on many days each month can cause more headaches. Ask your care team about a plan.</p>`:''}</div>`};
+ el.querySelectorAll('[data-hw]').forEach(b=>b.onclick=()=>{const v=b.dataset.hw,on=!A.hwarn.includes(v);A.hwarn=on?[...A.hwarn,v]:A.hwarn.filter(x=>x!==v);b.setAttribute('aria-pressed',on);save()});draw();
+}
+stepIn('headache',1,{s:0,t:'custom',run:migPhases});
+wrapMine('headache',(A,it)=>[...it.slice(0,2),['My early warning signs',list(A.hwarn||[])],...it.slice(2)]);
 
 const GROUPS=[
  {id:'stress',name:'Stress and Relaxation',icon:'wind',color:'#c94a2b',desc:'Calm your body and handle stress.',src:'Skills for Improving Health and Reducing Stress',tools:['stress','breath','relax','window','fff','resilience'],soon:[]},
