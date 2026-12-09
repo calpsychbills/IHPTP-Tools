@@ -84,7 +84,7 @@ main{padding-block:28px 60px}
 .tool .cv{margin:-18px -18px 4px;border-radius:16px 16px 0 0;overflow:hidden;line-height:0}
 .tool .cv svg{width:100%;height:auto;display:block}
 .tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;width:max-content}
-.tag.Stress{background:#fbe3da;color:#a63a1f}.tag.Thinking{background:#e3ecf8;color:#1d4f86}.tag.Pain{background:#f9dfe6;color:#9b2c4a}.tag.Goals{background:#e0f1f4;color:#1d6e8a}
+.tag.Stress{background:#fbe3da;color:#a63a1f}.tag.Thinking{background:#e3ecf8;color:#1d4f86}.tag.Pain{background:#f9dfe6;color:#9b2c4a}.tag.Mood{background:#ece6f6;color:#5b3f8f}.tag.Goals{background:#e0f1f4;color:#1d6e8a}
 .hero{border-radius:24px;overflow:hidden;line-height:0;margin-bottom:22px}
 .hero svg{width:100%;height:clamp(170px,30vw,290px);display:block}
 .story{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 8px}
@@ -220,6 +220,13 @@ textarea{width:100%;min-height:80px;padding:12px;border:2px solid var(--line);bo
 @media(max-width:600px){.gr .r{grid-template-columns:1fr}}
 .dot{width:40px;height:40px;border-radius:50%;border:2px solid var(--blue);background:var(--bg)}
 .dot.f{background:var(--blue)}
+.cyc svg{width:100%;max-width:440px;margin:0 auto;display:block}
+.spin{transform-box:view-box;transform-origin:180px 165px;animation:spin 18s linear infinite}
+.spin.ccw{animation-direction:reverse;animation-duration:12s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cyc .nd rect{transition:fill .6s,stroke .6s}
+.nodes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:600px){.nodes{grid-template-columns:1fr}}
 .belly{width:120px;height:120px;border-radius:50%;background:var(--sky);border:3px solid var(--blue);margin:16px auto;transform:scale(1)}
 </style>
 <section class="view" id="v-tool">
@@ -391,9 +398,48 @@ think:`<rect width="320" height="180" fill="#e7eefb"/>${SH(96,172,44)}${P(96,78,
 gate:`<rect width="320" height="180" fill="#fbe3da"/><rect y="146" width="320" height="34" fill="#f6d2c6"/><path d="M20 72h118M20 98h118M20 124h118" stroke="#e0603e" stroke-width="5" stroke-linecap="round" opacity=".55"/><path d="M20 98h200m-12-9 12 9-12 9" stroke="#e0603e" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="142" y="46" width="11" height="104" rx="3" fill="#1d4f86"/><rect x="186" y="46" width="11" height="104" rx="3" fill="#1d4f86"/><path d="M153 60h33M153 84h33M153 60l33 24" stroke="#1d4f86" stroke-width="5"/><path d="M153 112h33M153 136h33" stroke="#1d4f86" stroke-width="5"/>${SH(272,170,28)}${P(272,94,.95,'#5b3a29','#5d8fc4','#1e1410')}`,
 ground:`<rect width="320" height="180" fill="#dbe8f7"/><path d="M78 92m-44 0a44 44 0 1 1 44 44a30 30 0 1 1-30-30a17 17 0 1 1 17 17" stroke="#e0603e" stroke-width="4" fill="none" opacity=".45" stroke-linecap="round"/><rect y="150" width="320" height="30" fill="#b8d1ee"/>${[5,4,3,2,1].map((n,i)=>`<circle cx="${96+i*32}" cy="26" r="13" fill="#fff" stroke="#1d4f86" stroke-width="3"/><text x="${96+i*32}" y="31" text-anchor="middle" font-family="Lexend,sans-serif" font-size="14" fill="#1d4f86">${n}</text>`).join('')}${SH(214,152,42)}${P(214,64,1.24,'#c68b62','#1d6e8a','#3a2618')}<path d="M196 152v12M214 152v16M232 152v12" stroke="#1d4f86" stroke-width="3" stroke-linecap="round" opacity=".5"/>`,
 goal:`<rect width="320" height="180" fill="#fbe3da"/><path d="M30 180v-22h48v-28h48v-28h48v-28h48v-28h40V180z" fill="#f6d2c6"/><path d="M30 158h48v-28h48v-28h48v-28h48v-28h40" stroke="#e9b7a7" stroke-width="3" fill="none"/><path d="M238 46V8" stroke="#1d4f86" stroke-width="4" stroke-linecap="round"/><path d="M240 9h26l-8 9 8 9h-26z" fill="#e0603e"/>${SH(102,130,20)}${P(102,74,.78,'#f1c7a5','#1d4f86','#b8742f')}<path d="M140 46l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#fff"/>`};
+SCENE.cycle=`<rect width="320" height="180" fill="#ece6f6"/><path d="M160 30a62 62 0 0 0 0 124" stroke="#e0603e" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M160 154a62 62 0 0 0 0-124" stroke="#1d4f86" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M150 22l14 8-14 9z" fill="#1d4f86"/><path d="M170 146l-14 8 14 9z" fill="#e0603e"/>${SH(160,150,34)}${P(160,70,.92,'#8d5a3b','#5d8fc4','#1e1410')}<circle cx="60" cy="50" r="7" fill="#e0603e" opacity=".5"/><circle cx="262" cy="130" r="7" fill="#1d4f86" opacity=".5"/>`;
 const cover=(id,lab)=>`<svg viewBox="0 0 320 180" role="img" aria-label="${lab||''}">${SCENE[id]||''}</svg>`;
 const mini=id=>`<svg viewBox="70 0 180 180" aria-hidden="true">${SCENE[id]||''}</svg>`;
 const HERO=`<svg viewBox="0 0 960 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Three people standing together on a hillside path under a soft sky"><rect width="960" height="300" fill="#dbe8f7"/><circle cx="820" cy="78" r="46" fill="#fff" opacity=".75"/><circle cx="820" cy="78" r="70" fill="#fff" opacity=".25"/><path d="M120 70q16-14 32 0t32 0M660 50q16-14 32 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M0 214Q240 140 480 204T960 186V300H0z" fill="#b8d1ee"/><path d="M0 252Q300 198 600 248T960 236V300H0z" fill="#9cb8d8"/><g fill="#fff" opacity=".85"><ellipse cx="160" cy="280" rx="26" ry="7"/><ellipse cx="236" cy="262" rx="22" ry="6"/><ellipse cx="740" cy="262" rx="22" ry="6"/><ellipse cx="810" cy="280" rx="26" ry="7"/></g>${SH(330,252,40)}${P(330,150,1.42,'#8d5a3b','#e0603e','#1e1410')}${SH(480,244,44)}${P(480,130,1.6,'#f1c7a5','#1d4f86','#7a4a2a')}${SH(630,254,40)}${P(630,152,1.4,'#c68b62','#5d8fc4','#2a1a12')}<g><rect x="380" y="62" width="36" height="36" rx="6" fill="none" stroke="#1d4f86" stroke-width="4"/><circle cx="380" cy="98" r="6" fill="#e0603e"/><path d="M552 72q8-10 16 0q8-10 16 0q0 12-16 22q-16-10-16-22z" fill="#e0603e"/><path d="M220 120q9-9 18 0t18 0" stroke="#1d4f86" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M712 116l8-9 8 9 8-9" stroke="#e0603e" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
+
+
+/* ---------- reusable cycle picture ---------- */
+const CY=[['feel','I feel',-90],['think','I think',0],['do','I do',90],['then','Then',180]];
+const wrapT=(t,n)=>{t=String(t||'');if(t.length<=n)return[t];const w=t.split(' ');let a='',b='';for(const x of w){if((a+' '+x).trim().length<=n&&!b)a=(a+' '+x).trim();else b=(b+' '+x).trim()}return[a,b.length>n?b.slice(0,n-1)+'…':b]};
+function cycleSVG(v,rev,sfx){
+ const cx=180,cy=165,r=122,col=rev?'#1d4f86':'#e0603e',fill=rev?'#e3ecf8':'#fbe3da',pt=a=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];
+ let arcs='';for(const[, ,a] of CY){const[x1,y1]=pt(a+24),[x2,y2]=pt(a+66);arcs+=rev?`<path d="M${x2.toFixed(1)} ${y2.toFixed(1)}A${r} ${r} 0 0 0 ${x1.toFixed(1)} ${y1.toFixed(1)}" marker-end="url(#ah${sfx})"/>`:`<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}A${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" marker-end="url(#ah${sfx})"/>`}
+ const nodes=CY.map(([k,l,a])=>{const[x,y]=pt(a),ln=wrapT(v[k],19);return `<g class="nd"><rect x="${x-72}" y="${y-30}" width="144" height="${ln[1]?66:52}" rx="14" fill="${fill}" stroke="${col}" stroke-width="3"/><text x="${x}" y="${y-11}" text-anchor="middle" font-size="12" font-weight="700" fill="#51606f">${l.toUpperCase()}</text>${ln.map((t,i)=>`<text x="${x}" y="${y+8+i*17}" text-anchor="middle" font-size="15" font-weight="700" fill="#14202e">${esc(t)}</text>`).join('')}</g>`}).join('');
+ return `<svg viewBox="-34 0 428 340" role="img" aria-label="${rev?'Turning the loop around':'The stuck loop'}: ${CY.map(c=>c[1]+' '+(v[c[0]]||'')).join(', ')}" font-family="Atkinson Hyperlegible,sans-serif"><defs><marker id="ah${sfx}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${col}"/></marker></defs>
+ <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-opacity=".12" stroke-width="22"/>
+ <g class="spin ${rev?'ccw':''}" stroke="${col}" stroke-width="6" fill="none" stroke-linecap="round">${arcs}</g>
+ <g transform="translate(0 -6)">${P(cx,cy-22,.62,'#c68b62',rev?'#1d4f86':'#e0603e','#3a2618')}</g>
+ <text x="${cx}" y="${cy+46}" text-anchor="middle" font-family="Lexend,sans-serif" font-size="14" fill="${col}">${rev?'Turning it around':'The stuck loop'}</text>${nodes}</svg>`;
+}
+const DEP={feel:'Tired, sad',think:"What's the point?",do:'Stay in bed',then:'Things pile up, guilt'};
+const DEPOPT={feel:['Tired','Sad','Empty','Heavy','Numb','Irritable'],think:["What's the point?",'I\'m lazy','I can\'t do it','Nobody cares','It won\'t help'],do:['Stay in bed','Skip calls','Stop hobbies','Watch TV all day','Skip meals','Stay inside'],then:['Things pile up','I feel guilty','I feel more alone','I feel worse','I fall behind']};
+const ACTS=['Take a 5-minute walk','Text one friend','Shower and get dressed','Do one small chore','Step outside for fresh air','Play a song I love','Eat a real meal','Call someone I trust'];
+function loopMap(el,A){
+ A.loop=A.loop||{};
+ const draw=()=>{el.querySelector('#cf').innerHTML=cycleSVG(Object.fromEntries(CY.map(([k])=>[k,A.loop[k]||'…'])),false,'m')};
+ el.innerHTML=`<h3>Map your loop</h3><p>Pick what fits you for each part. Watch your loop fill in.</p><div class="cyc" id="cf"></div><div class="nodes" style="margin-top:14px">${CY.map(([k,l])=>`<div class="grp"><b>${l}…</b><div class="row">${DEPOPT[k].map(o=>`<button class="chip" data-k="${k}" data-v="${esc(o)}" aria-pressed="${A.loop[k]===o}">${esc(o)}</button>`).join('')}</div></div>`).join('')}</div>`;
+ el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;A.loop[k]=A.loop[k]===b.dataset.v?'':b.dataset.v;el.querySelectorAll(`[data-k="${k}"]`).forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===A.loop[k]));save();draw()});
+ draw();
+}
+function loopFlip(el,A){
+ A.loop=A.loop||{};
+ const stuck=Object.fromEntries(CY.map(([k])=>[k,A.loop[k]||DEP[k]]));
+ const flip=()=>({do:A.act||'One small action',think:'I did something',feel:'A little more energy',then:'Things feel lighter'});
+ el.innerHTML=`<h3>Turn the loop around</h3><p>Depression says: <b>wait until you feel like it.</b> But feelings follow actions. One small action can start the loop turning the other way.</p>
+ <div class="grp"><b>Pick one small action, the opposite of what depression wants</b><div class="row">${ACTS.map(a=>`<button class="chip" data-a="${esc(a)}" aria-pressed="${A.act===a}">${esc(a)}</button>`).join('')}</div></div>
+ <div class="row" style="margin:10px 0"><button class="btn coral" id="flipB">${A.flipped?'Show the stuck loop':'Turn it around'}</button></div>
+ <div class="cyc" id="cf2" aria-live="polite"></div><p class="delta" id="fmsg"></p>`;
+ const draw=()=>{el.querySelector('#cf2').innerHTML=cycleSVG(A.flipped?flip():stuck,!!A.flipped,'f');el.querySelector('#fmsg').textContent=A.flipped?'You don\'t have to feel like it first. Do the small thing, then notice what changes.':A.act?'':'Pick an action above, then tap "Turn it around."';el.querySelector('#flipB').textContent=A.flipped?'Show the stuck loop':'Turn it around'};
+ el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{A.act=b.dataset.a;el.querySelectorAll('[data-a]').forEach(x=>x.setAttribute('aria-pressed',x===b));save();draw()});
+ el.querySelector('#flipB').onclick=()=>{if(!A.act&&!A.flipped){toast('Pick one small action first');return}A.flipped=!A.flipped;save();draw()};
+ draw();
+}
 
 /* ---------- worksheet content ---------- */
 const WHEN=['When I wake up','Before bed','When pain flares','Before a hard talk','When I feel angry','In the waiting room','When I can\'t stop worrying'];
@@ -428,6 +474,14 @@ const T=[
  {s:4,t:'mine'}],
  mine:A=>({title:'My Thought Toolkit',items:[['My usual traps',list(A.traps)],['Old thought',A.thought],['Could version',A.could&&A.could!==A.thought?A.could:''],['My truer thought',A.truer]]})},
 
+{id:'cycle',title:'Reverse the Cycle of Depression',topic:'Mood',mins:7,blurb:'See the loop that keeps depression going, and take one small step to turn it around.',steps:[
+ {s:0,t:'learn',h:'Depression is a loop',fig:()=>`<div class="cyc">${cycleSVG(DEP,false,'l')}</div>`,body:'<p>When we feel down, we feel tired. When we feel tired, we stop doing things.</p><p>When we stop, things pile up. Then come thoughts like "What\'s the point?" and feelings of guilt. That makes us feel even worse, and the loop keeps going.</p><p>The good news: <b>every part of the loop is a place to step in.</b> The easiest place to start is with what you do.</p>'},
+ {s:1,t:'custom',run:loopMap},
+ {s:2,t:'reflect',qs:[['used','What did you used to enjoy, or care about, that you\'ve stopped doing?',['Cooking','Church','Seeing friends','Gardening','Walks']],['ifnot','If depression wasn\'t in charge today, what is one thing you would do?',['Call my sister','Go outside','Clean one corner']]]},
+ {s:3,t:'custom',run:loopFlip},
+ {s:1,t:'sliders',h:'Check in',items:[['likely','How likely are you to do your small action this week?','Not likely','For sure']],tip:'likely'},
+ {s:4,t:'mine'}],
+ mine:A=>{const l=A.loop||{};return{title:'My Turnaround Plan',items:[['My stuck loop',[l.feel,l.think,l.do,l.then].filter(Boolean).join(' → ')],['My small action',A.act],['I used to enjoy',A.used],['How likely',A.likely!=null?A.likely+' out of 10':'']]}}},
 {id:'gate',title:'The Pain Gate',topic:'Pain',mins:6,blurb:'Learn what opens and closes your pain gate, and make your own list.',steps:[
  {s:0,t:'learn',h:'Pain has a gate',body:'<p>We used to think pain was like a wire: hurt here, pain there. Now we know pain passes through a <b>gate</b> on its way to the brain.</p><p>Some things open the gate, so more pain gets through. Stress, poor sleep and fear of moving are big ones.</p><p>Other things close the gate: relaxing, pleasure, gentle movement, and time with people. You have more control than you might think.</p>'},
  {s:1,t:'sliders',h:'Check in',items:[['pain','How much pain today?','None','Worst ever'],['way','How much does pain get in the way of life?','Not at all','Completely']]},
@@ -453,15 +507,15 @@ const T=[
  {s:4,t:'mine'}],
  mine:A=>({title:'My Goal',items:[['My goal',goalText(A)],['Why it matters',A.why],['How sure I am',A.conf!=null?A.conf+' out of 10':'']]})}
 ];
-const SOON=['Window of Tolerance','Fight, Flight, Freeze','Muscle Relaxation','Reverse the Cycle','Values Compass','Drop the Rope','Wise Mind','Self-Compassion','Sleep Wind-Down','Pain Pacing','Craving Plan (4 Ds)','Problem-Solving','Blood Pressure and Stress','Four Horsemen'];
-const FOCUS=[['Handle stress','Stress'],['Worry less','Thinking'],['Feel less down','Thinking'],['Handle pain','Pain'],['Sleep better','Stress'],['Change a habit','Goals'],['Care for my health','Goals']];
+const SOON=['Window of Tolerance','Fight, Flight, Freeze','Muscle Relaxation','Values Compass','Drop the Rope','Wise Mind','Self-Compassion','Sleep Wind-Down','Pain Pacing','Craving Plan (4 Ds)','Problem-Solving','Blood Pressure and Stress','Four Horsemen'];
+const FOCUS=[['Handle stress','Stress'],['Worry less','Thinking'],['Feel less down','Mood'],['Handle pain','Pain'],['Sleep better','Stress'],['Change a habit','Goals'],['Care for my health','Goals']];
 
 /* ---------- views ---------- */
 let filter='All';
 function toolCard(t){const fav=S.fav.includes(t.id),sug=FOCUS.some(f=>S.focus.includes(f[0])&&f[1]===t.topic);
  return `<article class="tool"><div class="cv">${cover(t.id)}</div><button class="heart" data-fav="${t.id}" aria-pressed="${fav}" aria-label="Save ${t.title} to favorites">${HEART}</button>${sug?'<span class="sug">Fits your plan</span>':''}<span class="tag ${t.topic}">${t.topic} · ${t.mins} min</span><h3>${t.title}</h3><p style="margin:0">${t.blurb}</p><button class="btn go" data-open="${t.id}">Start</button></article>`}
 function renderExplore(){
- $('#filters').innerHTML=['All','Stress','Thinking','Pain','Goals'].map(f=>`<button class="chip" data-f="${f}" aria-pressed="${f===filter}">${f}</button>`).join('');
+ $('#filters').innerHTML=['All','Stress','Mood','Thinking','Pain','Goals'].map(f=>`<button class="chip" data-f="${f}" aria-pressed="${f===filter}">${f}</button>`).join('');
  $('#toolGrid').innerHTML=T.filter(t=>filter==='All'||t.topic===filter).map(toolCard).join('');
  $('#hero').innerHTML=HERO;
  $('#soon').innerHTML=SOON.map(s=>`<span>${s}</span>`).join('');
@@ -496,7 +550,7 @@ function renderTool(){
  if(st.t==='learn'){el.innerHTML=`<div class="qh"><h3>${st.h}</h3><button class="say" data-say aria-label="Read aloud">${SPK}</button></div><div class="learn"><div>${st.body}</div><div class="fig${st.fig?'':' art'}">${st.fig?st.fig():cover(t.id,t.title)}</div></div>`;el.querySelector('[data-say]').onclick=()=>say(st.h+'. '+el.querySelector('.learn>div').textContent)}
  else if(st.t==='sliders'){el.innerHTML=`<h3>${st.h}</h3>${st.items.map(([k,q,lo,hi])=>`<div class="sl"><div class="qh"><b>${q}</b><button class="say" data-q="${esc(q)}" aria-label="Read aloud">${SPK}</button></div><div class="val" id="v-${k}">${A[k]??'–'}</div><input type="range" min="0" max="10" value="${A[k]??5}" data-k="${k}" aria-label="${esc(q)}"><div class="ends"><span>0 ${lo}</span><span>10 ${hi}</span></div></div>`).join('')}<p class="delta" id="dl"></p>`;
   const up=()=>{let m='';if(st.cmp&&A[st.cmp[0]]!=null&&A[st.cmp[1]]!=null){const d=A[st.cmp[0]]-A[st.cmp[1]];m=d>0?`Down ${d} point${d>1?'s':''} from before. Your body noticed.`:d===0?'Same as before. That\'s OK, skills get stronger with practice.':'A bit higher than before. That happens. Try again later, or try grounding.'}
-   if(st.tip&&A[st.tip]!=null)m=A[st.tip]<7?'Tip: go back and make the goal a little smaller until you feel 7 or more.':'Great. A goal you believe in is a goal you can do.';el.querySelector('#dl').textContent=m};
+   if(st.tip&&A[st.tip]!=null)m=A[st.tip]<7?'Tip: go back and pick something even smaller, until you feel 7 or more.':'Great. A step you believe in is a step you can take.';el.querySelector('#dl').textContent=m};
   el.querySelectorAll('[data-k]').forEach(r=>{r.oninput=()=>{A[r.dataset.k]=+r.value;el.querySelector('#v-'+r.dataset.k).textContent=r.value;save();up()}});up()}
  else if(st.t==='pick'){const sel=A[st.id]=A[st.id]||[];el.innerHTML=`<div class="qh"><h3>${st.h}</h3><button class="say" data-q="${esc(st.h)}" aria-label="Read aloud">${SPK}</button></div><p class="small muted">Tap all that fit. Tap again to undo.</p>${st.groups.map(([g,o])=>`<div class="grp">${g?`<b>${g}</b>`:''}<div class="row">${o.map(x=>`<button class="chip" data-p="${esc(x)}" aria-pressed="${sel.includes(x)}">${esc(x)}</button>`).join('')}</div></div>`).join('')}`;
   el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const v=b.dataset.p,on=!A[st.id].includes(v);A[st.id]=on?[...A[st.id],v]:A[st.id].filter(x=>x!==v);b.setAttribute('aria-pressed',on);save()})}
