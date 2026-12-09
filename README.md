@@ -8,7 +8,7 @@ Content is adapted into plain language from the IHPTP Brief Health Psychology Tr
 
 ## What's inside
 
-12 interactive worksheets, each with a clinical diagram and a printable handout that fills in with the patient's answers:
+16 interactive worksheets, each with a clinical diagram and a printable handout that fills in with the patient's answers:
 
 | Tool | Topic | Tool | Topic |
 |---|---|---|---|
@@ -18,6 +18,8 @@ Content is adapted into plain language from the IHPTP Brief Health Psychology Tr
 | Thinking Traps | Thinking | My Craving Plan (4 Ds) | Habits |
 | Reverse the Cycle of Depression | Mood | My SMART Goal | Goals |
 | Reverse the Cycle of Anxiety | Mood | Values Compass | Goals |
+| Muscle Relaxation | Stress | Pain Pacing | Pain |
+| Self-Compassion | Mood | Blood Pressure and Stress | Health |
 
 Every worksheet follows the same five steps: **Learn → Notice → Reflect → Try → Make it mine**.
 
