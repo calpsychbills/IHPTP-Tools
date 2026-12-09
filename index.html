@@ -86,7 +86,7 @@ nav a.help{margin-inline-start:auto;background:var(--coral);border-radius:12px;m
 <div class="remind" id="remind" role="status"><div class="wrap"><span id="remindTxt"></span><span class="row"><button class="btn coral" id="remindGo">Start now</button><button class="btn ghost" id="remindLater">Later</button></span></div></div>
 
 <style>
-main{padding-block:28px 60px}
+main,main.wrap{padding-block:28px 60px}
 .view{display:none}.view.on{display:block}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:18px}
 .tool{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;overflow:hidden;transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column;gap:8px;position:relative}
@@ -124,18 +124,37 @@ main{padding-block:28px 60px}
 </style>
 <main class="wrap">
 <section class="view" id="v-explore">
- <div class="hero2"><div><h2>Skills for your body and mind</h2><p>Short, practical tools from the IHPTP clinical toolkit. Each one has a worksheet you do here, and a handout you can print or share with your care team.</p></div><div class="hgrid" id="hgrid"></div></div>
- <p class="muted">Pick anything that looks helpful. Each tool takes a few minutes. You can stop any time.</p>
+ <div class="hero2 slim"><div><h2>Skills for your body and mind</h2><p>Short, practical tools from the IHPTP clinical toolkit, sorted into 8 groups. Pick a group to see its tools. Each tool has a worksheet you do here and a handout you can print.</p></div></div>
+ <h2 class="sech">Choose a group</h2>
+ <div class="groups" id="groups"></div>
+ <h3 class="sech">How every tool works</h3>
  <div class="story"><div><b>Learn</b>Why it happens</div><div><b>Notice</b>How it shows up in you</div><div><b>Try</b>A skill, right now</div><div><b>Make it mine</b>Save it and plan it</div></div>
- <div class="row" id="filters" role="group" aria-label="Filter tools"></div>
- <div class="grid" id="toolGrid"></div>
- <div class="soon">
-  <h3>More tools from the clinic toolkit, coming next</h3>
-  <div class="row" id="soon"></div>
- </div>
+ <details class="alltools"><summary>See all tools, A to Z</summary><ul id="allList"></ul></details>
+</section>
+<section class="view" id="v-group">
+ <a class="btn ghost back" href="#explore">← All groups</a>
+ <div id="ghead"></div>
+ <div class="grid" id="gtools"></div>
+ <div class="soon" id="gsoon"></div>
 </section>
 
 <style>
+.hero2.slim{grid-template-columns:1fr}
+.sech{margin:26px 0 4px}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:14px 0 8px}
+.gcard{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:start;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;color:var(--ink);text-decoration:none;transition:transform .2s,box-shadow .2s,border-color .2s}
+.gcard:hover,.gcard:focus-visible{transform:translateY(-3px);box-shadow:0 12px 26px rgba(20,32,46,.12);border-color:var(--c)}
+.gi{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 13%,#fff);color:var(--c)}
+.gcard h3{margin:0 0 4px;font-size:19px}
+.gcard p{margin:0;font-size:15px;color:var(--mute);line-height:1.4}
+.gn{display:inline-block;margin-top:8px;font-size:14px;font-weight:700;color:var(--c)}
+.back{display:inline-flex;align-items:center;text-decoration:none}
+.ghead{display:grid;grid-template-columns:72px 1fr;gap:18px;align-items:center;border-radius:20px;padding:22px;background:color-mix(in srgb,var(--c) 9%,var(--bg));border:2px solid color-mix(in srgb,var(--c) 30%,transparent);margin:16px 0 4px}
+.ghead .gi{width:72px;height:72px;border-radius:20px;background:#fff}
+@media(max-width:520px){.ghead{grid-template-columns:1fr}}
+.alltools{margin-top:26px;background:var(--card);border-radius:16px;padding:6px 18px}
+.alltools summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.alltools ul{columns:2 230px;padding-inline-start:20px}.alltools li{margin-bottom:6px}.alltools a{color:var(--blue)}
 .panel{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px;margin-top:18px}
 .today li{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
 .today ul{list-style:none;margin:0;padding:0}
@@ -171,6 +190,21 @@ main{padding-block:28px 60px}
 </section>
 
 <style>
+.wk td{position:relative}
+.wk td.tcol{background:color-mix(in srgb,var(--coral) 7%,var(--card))}
+.addc{display:block;width:100%;min-height:30px;border:1.5px dashed var(--line);background:transparent;color:var(--mute);border-radius:8px;font-size:18px;font-weight:700;opacity:.6}
+.wk td:hover .addc,.addc:focus-visible{opacity:1;border-color:var(--blue);color:var(--blue)}
+.agenda{display:none}
+@media(max-width:640px){.wkwrap{display:none}.agenda{display:grid;gap:10px;margin-top:14px}}
+.aday{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.aday.tday{border-color:var(--coral)}
+.aday h4{margin:0 0 8px;font-family:Lexend,sans-serif}
+.arow{display:grid;grid-template-columns:78px 1fr;gap:8px;align-items:center;margin-bottom:6px}
+.aslot{font-size:13px;font-weight:700;color:var(--mute)}
+.agenda .ev{font-size:15px;min-height:42px}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bg);border-top:4px solid var(--blue);box-shadow:0 -10px 30px rgba(0,0,0,.18);padding:16px max(4vw,16px) 24px}
+.sheet[hidden]{display:none}
+.sheet>div{max-width:920px;margin:0 auto}
 .wk{width:100%;border-collapse:separate;border-spacing:4px;table-layout:fixed}
 .wk th{font-size:14px;color:var(--mute);padding:6px 2px}
 .wk th.now{color:var(--coral)}
@@ -184,11 +218,15 @@ main{padding-block:28px 60px}
 @media(max-width:600px){.wk .slot{width:58px;font-size:12px}.wk th{font-size:12px}.ev{font-size:11px;padding:3px}}
 </style>
 <section class="view" id="v-calendar">
- <h2>My week</h2>
- <p class="muted">Tap a tool to start it. Add tools to your week from the last step of any worksheet.</p>
- <div class="scroll"><table class="wk" id="week"></table></div>
- <div class="panel sched"><h3>My schedule</h3><div id="schedList"></div>
- <p class="small muted">Reminders show at the top of this page while it's open. A phone app version would also send notifications.</p></div>
+ <div class="ws-top"><h2 style="margin:0">My week</h2><button class="btn coral" id="calAdd">+ Add a tool to my week</button></div>
+ <p class="muted">Plan when you will practice. Tap <b>+</b> on any day to add a tool there. Tap a planned tool to start it or mark it done.</p>
+ <div class="panel" id="calForm" hidden></div>
+ <div class="panel today" id="calToday"></div>
+ <div class="wkwrap"><table class="wk" id="week"></table></div>
+ <div class="agenda" id="agenda"></div>
+ <div class="panel sched"><h3>Everything I have planned</h3><div id="schedList"></div>
+ <p class="small muted">Reminders: when you open MindTools, a bar at the top shows anything planned for now that you have not done yet. MindTools cannot send phone notifications yet.</p></div>
+ <div class="sheet" id="sheet" hidden role="dialog" aria-label="Planned tool"></div>
 </section>
 
 <style>
@@ -912,18 +950,81 @@ bp:()=>SVGH('0 0 520 330','Blood pressure categories from normal to very high',`
 });
 Object.assign(H,{"relax": {"kicker": "Handout 13", "dek": "Tensing and then releasing your muscles helps your body and mind let go of stress.", "points": [["Tight muscles signal stress", "When muscles stay tight, the body tells the brain, “Something is wrong.”"], ["Tense, then release", "Tense a muscle group for 5 seconds, then let go for 10. It relaxes more deeply than before."], ["Notice the change", "Paying attention to the new, loose feeling teaches your body what relaxed feels like."]], "key": "Relaxation is a skill. The more you practice, the faster your body learns to let go.", "two": {"h": "Signs of tension, and when to practice", "cols": [{"t": "Signs of muscle tension", "tone": "o", "items": [["circle-alert", "Clenched jaw", "Often during stress or sleep."], ["activity", "Tight neck and shoulders", "Can lead to tension headaches."], ["zap", "Back pain that worsens with stress", "Tight muscles add to pain."]]}, {"t": "Good times to practice", "tone": "c", "items": [["moon", "Before bed", "Helps your body get ready for sleep."], ["heart-pulse", "During a pain flare", "Eases muscle guarding around the pain."], ["shield", "Before a stressful event", "Like a medical appointment."]]}]}, "tryT": "Quick version: 3 areas", "trySteps": [["Shoulders", "Lift them toward your ears for 5 seconds. Let them drop."], ["Hands", "Make fists for 5 seconds. Let go."], ["Face", "Scrunch for 5 seconds. Let go. Notice the change."]], "note": "<b>Go gently.</b> Tense at about half your strength. Skip any area that is injured or painful, and stop if anything hurts.", "src": "Progressive muscle relaxation (Jacobson)."}, "pacing": {"kicker": "Handout 14", "dek": "Doing too much on good days leads to crashes. Pacing gives you a steady, “just right” amount you can build on.", "points": [["Good days invite overdoing", "On a good day, it is natural to try to do everything."], ["Then comes the crash", "Pain flares and you rest for days. Your body loses strength, which brings more pain."], ["Pacing breaks the cycle", "Do a steady amount every day, good day or bad, and build up slowly."]], "key": "Pace by time, not by pain. Stop before the pain spikes, and build up slowly.", "two": {"h": "Push and crash vs. the 3 Ps", "cols": [{"t": "Push and crash", "tone": "o", "items": [["zap", "Do it all on good days", "Uses up more than your body can give."], ["circle-alert", "Push through warning signs", "Leads to a flare."], ["bed", "Long rests after flares", "Your body loses strength."], ["trending-down", "Less and less you can do", "The cycle shrinks your life."]]}, {"t": "The 3 Ps", "tone": "c", "items": [["timer", "Pace", "Break tasks into timed chunks, with rest breaks."], ["calendar", "Plan", "Spread activities across the day and the week."], ["list-checks", "Prioritize", "Do what matters most. Let go of what does not."]]}]}, "tryT": "Chunk one task", "trySteps": [["Find your starting point", "How long can you do it on a bad day? Start a little below that."], ["Work, then rest", "Set a timer. Stop when it rings, even if you feel fine. Then rest."], ["Build up slowly", "After a good week, add about 10%."]], "note": "<b>Talk with your care team</b> before starting a new exercise program, or if your pain changes, gets much worse, or comes with new symptoms.", "src": "Pacing, planning and prioritizing in chronic pain management."}, "compassion": {"kicker": "Handout 15", "dek": "Self-compassion means treating yourself with the same kindness you would give a good friend.", "points": [["Notice the pain", "Mindfulness: see what you are feeling, without judging it."], ["Remember you are not alone", "Connectedness: everyone struggles and makes mistakes."], ["Offer yourself kindness", "Self-kindness: speak to yourself gently, the way you would to a friend."]], "key": "Self-compassion is not letting yourself off the hook. It gives you the safety and strength to change.", "two": {"h": "Harsh criticism vs. self-compassion", "cols": [{"t": "Harsh self-criticism", "tone": "o", "items": [["circle-alert", "“I’m such a failure”", "Raises stress and shame."], ["zap", "“I should be better by now”", "Makes change harder."], ["cloud-rain", "“Something is wrong with me”", "Leaves you feeling alone."]]}, {"t": "Self-compassion", "tone": "c", "items": [["heart", "“This is really hard right now”", "Notices the pain without judging."], ["users", "“Lots of people struggle with this”", "Reminds you that you are not alone."], ["sprout", "“What do I need right now?”", "Opens the door to caring action."]]}]}, "tryT": "A self-compassion break", "trySteps": [["Notice it", "Say: “This is a hard moment.”"], ["Remember others", "Say: “I’m not alone. Everyone struggles sometimes.”"], ["Be kind", "Rest a hand on your heart. Say: “May I be kind to myself.”"]], "src": "Adapted from self-compassion research (Neff)."}, "bp": {"kicker": "Handout 16", "dek": "High blood pressure often has no symptoms. Knowing your numbers, and making small daily changes, protects your heart, brain and kidneys.", "points": [["Blood vessels are like pipes", "The heart pumps blood through them. Too much pressure for too long strains the pipes."], ["Two numbers", "The top number is the pressure when your heart beats. The bottom number is the pressure when it rests between beats."], ["Daily life moves the numbers", "Stress, salt, activity, sleep, mood and medicine all change your blood pressure."]], "key": "Small daily changes, plus medicine if your doctor prescribes it, add up to a big difference.", "two": {"h": "What raises it and what lowers it", "cols": [{"t": "Can raise blood pressure", "tone": "o", "items": [["zap", "Ongoing stress", "Keeps the body on alert."], ["salad", "Too much salt", "Makes the body hold extra fluid."], ["circle-alert", "Smoking and heavy drinking", "Strain the heart and vessels."], ["moon", "Poor sleep", "Keeps blood pressure higher at night."]]}, {"t": "Can lower blood pressure", "tone": "c", "items": [["wind", "Slow breathing and relaxation", "Calms the stress response."], ["footprints", "Regular walking", "About 30 minutes on most days."], ["apple", "DASH-style eating", "More fruits, vegetables and whole grains; less salt."], ["pill", "Medicine as prescribed", "Take it every day, even when you feel fine."]]}]}, "tryT": "Slow breathing for 2 minutes", "trySteps": [["Sit and rest", "Sit with your back supported and feet flat on the floor."], ["Breathe slowly", "In for 4 seconds, out for 6 seconds. That is about 6 breaths a minute."], ["Keep going", "Continue for 2 minutes. Practice daily."]], "note": "<b>Call 911</b> if your blood pressure is higher than 180/120 <b>and</b> you have chest pain, shortness of breath, back pain, numbness or weakness, changes in vision, or trouble speaking. If it is that high without these symptoms, rest a few minutes, check again, and call your doctor right away if it is still that high.", "src": "Blood pressure categories as published by the American Heart Association."}});
 
+/* ---------- groups, from the IHPTP toolkit sections ---------- */
+const GROUPS=[
+ {id:'stress',name:'Stress and Relaxation',icon:'wind',color:'#c94a2b',desc:'Calm your body and handle stress.',src:'Skills for Improving Health and Reducing Stress',tools:['stress','breath','relax','window'],soon:['Fight, Flight, Freeze']},
+ {id:'mood',name:'Mood and Anxiety',icon:'sun',color:'#6a4c9c',desc:'Lift low mood and face worry, one step at a time.',src:'Depression and Anxiety Skills',tools:['cycle','anxiety'],soon:['Panic in the Body']},
+ {id:'thoughts',name:'Thoughts and Feelings',icon:'message-circle',color:'#1d3f66',desc:'Spot thinking traps and work with strong emotions.',src:'CBT Skills; Emotions, Emotion Skills and Grief; DBT Skills',tools:['think'],soon:['Core Beliefs','Riding the Emotion Wave','Opposite Action','Wise Mind','Grief and Loss']},
+ {id:'mindful',name:'Mindfulness and Self-Compassion',icon:'heart-handshake',color:'#8a3f6a',desc:'Be present, be kind to yourself, and live your values.',src:'ACT and Mindfulness',tools:['ground','compassion','values'],soon:['Drop the Rope','Thoughts Are Not Facts']},
+ {id:'pain',name:'Pain and Headaches',icon:'fence',color:'#a3324f',desc:'Turn down the pain and do more of what matters.',src:'Chronic Pain, Migraines and Headaches',tools:['gate','pacing'],soon:['Headaches and Migraines','The Pain and Stress Cycle']},
+ {id:'sleep',name:'Sleep',icon:'moon',color:'#2f4c86',desc:'Break the insomnia cycle and rest better.',src:'Sleep and Insomnia',tools:['sleep'],soon:['Quiet the Mind at Night']},
+ {id:'health',name:'Health and Habits',icon:'heart-pulse',color:'#2f7d5b',desc:'Blood pressure, cravings, smoking and healthy eating.',src:'Addressing Hypertension; Smoking Cessation, Cravings and Diet; Diabetes Management',tools:['bp','craving'],soon:['Diabetes Distress','Healthy Plate','My Quit Plan']},
+ {id:'goals',name:'Goals and Relationships',icon:'flag',color:'#1d6e8a',desc:'Set goals, solve problems and connect with others.',src:'Goal Setting and Problem Solving; Improved Communication and Relationships',tools:['goal'],soon:['Problem-Solving','The Four Horsemen and Their Antidotes','Asking for What I Need']}];
+const groupOf=id=>(GROUPS.find(g=>g.tools.includes(id))||{}).id;
+function renderGroup(gid){const g=GROUPS.find(x=>x.id===gid);if(!g)return;
+ $('#ghead').innerHTML=`<div class="ghead" style="--c:${g.color}"><span class="gi">${ic(g.icon,34)}</span><div><h2 style="margin:0 0 4px">${g.name}</h2><p style="margin:0">${g.desc}</p><p class="small muted" style="margin:6px 0 0">From the IHPTP toolkit: ${g.src}</p></div></div>`;
+ $('#gtools').innerHTML=g.tools.map(id=>T.find(t=>t.id===id)).filter(Boolean).map(toolCard).join('');
+ const gs=$('#gsoon');gs.innerHTML=g.soon.length?`<h3>Coming next in this group</h3><div class="row">${g.soon.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'';gs.hidden=!g.soon.length;
+}
+
+/* ---------- calendar ---------- */
+const FULLDAY=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const ROUTINES=['After breakfast','When I take my pills','After brushing my teeth','Before bed','On my lunch break'];
+const dateOf=di=>{const n=new Date(),d=new Date(n);d.setDate(n.getDate()-dIdx(n)+di);return d};
+function calForm(o){
+ const f=$('#calForm');let days=[...(o.days||[])],slot=o.slot??0;const ws=o.ws||'';
+ const opts=GROUPS.map(g=>`<optgroup label="${g.name}">${g.tools.map(id=>{const t=T.find(x=>x.id===id);return t?`<option value="${id}" ${id===ws?'selected':''}>${esc(t.title)}</option>`:''}).join('')}</optgroup>`).join('');
+ f.innerHTML=`<h3>${o.sid?'Change this plan':'Add a tool to my week'}</h3>
+ <div class="grp"><label for="cfT"><b>1. Which tool?</b></label><select class="txt" id="cfT"><option value="">Choose a tool…</option>${opts}</select></div>
+ <div class="grp"><b>2. Which days?</b><div class="row">${DAYS.map((d,i)=>`<button class="chip" data-cd="${i}" aria-pressed="${days.includes(i)}">${d}</button>`).join('')}<button class="chip" id="cfAll">Every day</button></div></div>
+ <div class="grp"><b>3. What time of day?</b><div class="row">${SLOTS.map((x,i)=>`<button class="chip" data-cs="${i}" aria-pressed="${slot===i}">${x}</button>`).join('')}</div></div>
+ <div class="grp"><label for="cfR"><b>4. Link it to something you already do (optional)</b></label><select class="txt" id="cfR"><option value="">Choose…</option>${ROUTINES.map(r=>`<option ${o.routine===r?'selected':''}>${r}</option>`).join('')}</select></div>
+ <div class="row"><button class="btn coral" id="cfSave">Save to my week</button><button class="btn ghost" id="cfCancel">Cancel</button></div>`;
+ f.hidden=false;f.scrollIntoView({behavior:'smooth',block:'start'});
+ const syncD=()=>f.querySelectorAll('[data-cd]').forEach(x=>x.setAttribute('aria-pressed',days.includes(+x.dataset.cd)));
+ f.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{const i=+b.dataset.cd;days=days.includes(i)?days.filter(x=>x!==i):[...days,i];syncD()});
+ f.querySelector('#cfAll').onclick=()=>{days=[0,1,2,3,4,5,6];syncD()};
+ f.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{slot=+b.dataset.cs;f.querySelectorAll('[data-cs]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+ f.querySelector('#cfCancel').onclick=()=>{f.hidden=true};
+ f.querySelector('#cfSave').onclick=()=>{const tool=f.querySelector('#cfT').value,rt=f.querySelector('#cfR').value;
+  if(!tool){toast('Choose a tool first');f.querySelector('#cfT').focus();return}if(!days.length){toast('Pick at least one day');return}
+  const d=[...days].sort((a,b)=>a-b);
+  if(o.sid){const x=S.sched.find(z=>z.id===o.sid);if(x)Object.assign(x,{ws:tool,days:d,slot,routine:rt})}else S.sched.push({id:tool+'-'+Date.now(),ws:tool,days:d,slot,routine:rt});
+  save();f.hidden=true;renderWeek();checkRemind();toast(o.sid?'Plan updated':'Added to your week')};
+}
+function openSheet(sid,date,di){
+ const sc=S.sched.find(x=>x.id===sid);if(!sc)return;const t=T.find(x=>x.id===sc.ws);if(!t)return;const key=date+'|'+sid,sh=$('#sheet');
+ const draw=()=>{const d=!!S.done[key];sh.innerHTML=`<div><h3 style="margin:0 0 4px">${esc(t.title)}</h3><p class="muted" style="margin:0 0 12px">${FULLDAY[di]} · ${SLOTS[sc.slot]}${sc.routine?' · '+esc(sc.routine):''}${d?' · <b>Done</b>':''}</p><div class="row"><button class="btn" data-open="${t.id}">Start now</button><button class="btn ghost" id="shDone">${d?'Undo done':'✓ Mark done'}</button><button class="btn ghost" id="shEdit">Change</button><button class="btn ghost" id="shX">Close</button></div></div>`;
+  sh.querySelector('#shDone').onclick=()=>{S.done[key]=!S.done[key];save();renderWeek();checkRemind();sh.hidden=false;draw();toast(S.done[key]?'Marked done. Nice work.':'Marked not done')};
+  sh.querySelector('#shEdit').onclick=()=>{sh.hidden=true;calForm({sid,ws:sc.ws,days:sc.days,slot:sc.slot,routine:sc.routine})};
+  sh.querySelector('#shX').onclick=()=>{sh.hidden=true}};
+ draw();sh.hidden=false;sh.querySelector('button').focus();
+}
+function renderWeek(){
+ const ti=dIdx(new Date()),sn=slotNow(),dates=DAYS.map((_,i)=>dateOf(i)),k=dk(new Date());
+ const ev=(sc,d)=>{const t=T.find(x=>x.id===sc.ws);if(!t)return'';const dn=S.done[dk(d)+'|'+sc.id];return `<button class="ev${dn?' d':''}" data-ev="${sc.id}" data-date="${dk(d)}" data-di="${dIdx(d)}">${dn?'✓ ':''}${esc(t.title)}</button>`};
+ const td=todayItems();
+ $('#calToday').innerHTML=`<h3>Today, ${FULLDAY[ti]}</h3>`+(td.length?`<ul>${td.map(sc=>{const t=T.find(x=>x.id===sc.ws);if(!t)return'';const d=!!S.done[k+'|'+sc.id];return `<li><span><b>${SLOTS[sc.slot]}</b> · ${esc(t.title)}${sc.routine?` <span class="muted small">(${esc(sc.routine)})</span>`:''}</span><span class="row"><button class="btn ghost" data-open="${t.id}">Start</button><button class="done-b" data-done="${sc.id}" aria-pressed="${d}" aria-label="Mark ${esc(t.title)} done">✓</button></span></li>`}).join('')}</ul>`:'<p class="muted" style="margin:0">Nothing planned for today. Tap <b>+ Add a tool to my week</b> to plan some practice.</p>');
+ $('#week').innerHTML=`<thead><tr><th class="slot"></th>${dates.map((d,i)=>`<th class="${i===ti?'now':''}">${DAYS[i]}<br>${d.getDate()}${i===ti?'<br>Today':''}</th>`).join('')}</tr></thead><tbody>${SLOTS.map((sl,si)=>`<tr><th scope="row" class="slot">${sl}</th>${dates.map((d,di)=>`<td class="${di===ti?'tcol':''}${di===ti&&si===sn?' now':''}">${S.sched.filter(x=>x.slot===si&&x.days.includes(di)).map(x=>ev(x,d)).join('')}<button class="addc" data-add="${di}|${si}" aria-label="Add a tool on ${FULLDAY[di]}, ${sl}">+</button></td>`).join('')}</tr>`).join('')}</tbody>`;
+ $('#agenda').innerHTML=dates.map((d,di)=>{const it=S.sched.filter(x=>x.days.includes(di)).sort((a,b)=>a.slot-b.slot);return `<div class="aday${di===ti?' tday':''}"><h4>${FULLDAY[di]} ${d.getDate()}${di===ti?' · Today':''}</h4>${it.length?it.map(x=>`<div class="arow"><span class="aslot">${SLOTS[x.slot]}</span>${ev(x,d)}</div>`).join(''):'<p class="small muted" style="margin:0 0 6px">Nothing planned</p>'}<button class="btn ghost sm" data-add="${di}|${di===ti?sn:0}">+ Add</button></div>`}).join('');
+ $('#schedList').innerHTML=S.sched.length?`<ul>${S.sched.map(x=>{const t=T.find(z=>z.id===x.ws);if(!t)return'';return `<li><span><b>${esc(t.title)}</b> · ${x.days.length===7?'Every day':x.days.map(d=>DAYS[d]).join(', ')} · ${SLOTS[x.slot]}${x.routine?` · ${esc(x.routine)}`:''}</span><span class="row"><button class="btn ghost sm" data-edit="${x.id}">Change</button><button class="btn ghost sm" data-unsched="${x.id}">Remove</button></span></li>`}).join('')}</ul>`:'<p class="muted">Nothing planned yet.</p>';
+ const v=$('#v-calendar');
+ v.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const[di,si]=b.dataset.add.split('|').map(Number);$('#sheet').hidden=true;calForm({days:[di],slot:si})});
+ v.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>openSheet(b.dataset.ev,b.dataset.date,+b.dataset.di));
+ v.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const x=S.sched.find(z=>z.id===b.dataset.edit);if(x)calForm({sid:x.id,ws:x.ws,days:x.days,slot:x.slot,routine:x.routine})});
+}
+
 const SOON=['Fight, Flight, Freeze','Drop the Rope','Wise Mind','Problem-Solving','Diabetes Distress','Headaches and Migraines','Four Horsemen','Grief and Loss'];
-const FOCUS=[['Handle stress','Stress'],['Worry less','Mood'],['Feel less down','Mood'],['Handle pain','Pain'],['Sleep better','Sleep'],['Change a habit','Habits'],['Care for my health','Health']];
+const FOCUS=[['Handle stress','stress'],['Worry less','mood'],['Feel less down','mood'],['Handle pain','pain'],['Sleep better','sleep'],['Change a habit','health'],['Care for my health','health']];
 
 /* ---------- views ---------- */
 let filter='All';
-function toolCard(t){const fav=S.fav.includes(t.id),sug=FOCUS.some(f=>S.focus.includes(f[0])&&f[1]===t.topic);
- return `<article class="tool"><div class="cv">${cover(t.id)}</div><button class="heart" data-fav="${t.id}" aria-pressed="${fav}" aria-label="Save ${t.title} to favorites">${HEART}</button>${sug?'<span class="sug">Fits your plan</span>':''}<span class="tag ${t.topic}">${t.topic} · ${t.mins} min</span><h3>${t.title}</h3><p style="margin:0">${t.blurb}</p><div class="row go"><button class="btn" data-open="${t.id}">${S.cards[t.id]?'Start again':'Start'}</button>${S.cards[t.id]?`<button class="btn coral" data-practice="${t.id}">Practice now</button>`:''}<button class="btn ghost" data-handout="${t.id}">${ic('file-text',18)} Handout</button></div></article>`}
+function toolCard(t){const fav=S.fav.includes(t.id),sug=FOCUS.some(f=>S.focus.includes(f[0])&&f[1]===groupOf(t.id));
+ return `<article class="tool"><div class="cv">${cover(t.id)}</div><button class="heart" data-fav="${t.id}" aria-pressed="${fav}" aria-label="Save ${t.title} to favorites">${HEART}</button>${sug?'<span class="sug">Fits your plan</span>':''}<span class="tag ${t.topic}">About ${t.mins} min</span><h3>${t.title}</h3><p style="margin:0">${t.blurb}</p><div class="row go"><button class="btn" data-open="${t.id}">${S.cards[t.id]?'Start again':'Start'}</button>${S.cards[t.id]?`<button class="btn coral" data-practice="${t.id}">Practice now</button>`:''}<button class="btn ghost" data-handout="${t.id}">${ic('file-text',18)} Handout</button></div></article>`}
 function renderExplore(){
- $('#filters').innerHTML=['All','Stress','Mood','Thinking','Pain','Sleep','Habits','Health','Goals'].map(f=>`<button class="chip" data-f="${f}" aria-pressed="${f===filter}">${f}</button>`).join('');
- $('#toolGrid').innerHTML=T.filter(t=>filter==='All'||t.topic===filter).map(toolCard).join('');
- $('#hgrid').innerHTML=T.map(t=>`<button data-open="${t.id}" style="--c:${TONE[t.topic]}" aria-label="${t.title}">${ic(TI[t.id],26)}<small>${t.title.replace('Reverse the Cycle of ','').replace('My ','')}</small></button>`).join('');
- $('#soon').innerHTML=SOON.map(s=>`<span>${s}</span>`).join('');
+ const fits=new Set(FOCUS.filter(f=>S.focus.includes(f[0])).map(f=>f[1]));
+ $('#groups').innerHTML=GROUPS.map(g=>{const n=g.tools.filter(id=>T.some(t=>t.id===id)).length;return `<a class="gcard" href="#group-${g.id}" style="--c:${g.color}"><span class="gi">${ic(g.icon,28)}</span><div>${fits.has(g.id)?'<span class="sug">Fits your plan</span>':''}<h3>${g.name}</h3><p>${g.desc}</p><span class="gn">${n} tool${n>1?'s':''}${g.soon.length?` · ${g.soon.length} coming`:''} →</span></div></a>`}).join('');
+ $('#allList').innerHTML=[...T].sort((a,b)=>a.title.localeCompare(b.title)).map(t=>`<li><a href="#tool-${t.id}">${esc(t.title)}</a></li>`).join('');
 }
 function cardHTML(id,del){const c=S.cards[id];if(!c)return'';return `<div class="pcard"><h4>${mini(id)}${esc(c.title)}</h4><div class="pb"><dl>${c.items.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl><div class="row" style="margin-top:12px"><button class="btn ghost" data-copy="${id}">Copy to share</button><button class="btn ghost" data-open="${id}">Open</button>${del?`<button class="btn ghost" data-del="${id}">Remove</button>`:''}</div></div></div>`}
 function todayItems(){const d=dIdx(new Date());return S.sched.filter(s=>s.days.includes(d)).sort((a,b)=>a.slot-b.slot)}
@@ -936,12 +1037,6 @@ function renderPlan(){
  $('#favs').innerHTML=f.length?`<div class="row">${f.map(t=>`<button class="btn ghost" data-open="${t.id}">${t.title} · ${t.mins} min</button>`).join('')}</div>`:'<p class="muted">Tap the heart on any tool to save it here.</p>';
  const ids=Object.keys(S.cards);$('#mycards').innerHTML=ids.length?ids.map(i=>cardHTML(i,1)).join(''):'<p class="muted">Finish a worksheet to make your first card.</p>';
 }
-function renderWeek(){
- const now=new Date(),mon=new Date(now);mon.setDate(now.getDate()-dIdx(now));const ti=dIdx(now),sn=slotNow();
- const dates=DAYS.map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return d});
- $('#week').innerHTML=`<thead><tr><th class="slot"></th>${dates.map((d,i)=>`<th class="${i===ti?'now':''}">${DAYS[i]}<br>${d.getDate()}</th>`).join('')}</tr></thead><tbody>${SLOTS.map((sl,si)=>`<tr><td class="slot">${sl}</td>${dates.map((d,di)=>`<td class="${di===ti&&si===sn?'now':''}">${S.sched.filter(s=>s.slot===si&&s.days.includes(di)).map(s=>{const t=T.find(x=>x.id===s.ws),dn=S.done[dk(d)+'|'+s.id];return `<button class="ev${dn?' d':''}" data-open="${t.id}">${dn?'✓ ':''}${t.title}</button>`}).join('')}</td>`).join('')}</tr>`).join('')}</tbody>`;
- $('#schedList').innerHTML=S.sched.length?`<ul>${S.sched.map(s=>{const t=T.find(x=>x.id===s.ws);return `<li><span><b>${t.title}</b> · ${s.days.map(d=>DAYS[d]).join(', ')} · ${SLOTS[s.slot]}${s.routine?` · ${esc(s.routine)}`:''}</span><button class="btn ghost" data-unsched="${s.id}">Remove</button></li>`}).join('')}</ul>`:'<p class="muted">No tools scheduled yet.</p>';
-}
 function renderHelp(){const ids=Object.keys(S.cards);$('#helpCards').innerHTML=ids.length?ids.map(i=>cardHTML(i,0)).join(''):'<p class="muted">Your breathing, grounding and stress plans will show here once you make them.</p>'}
 
 /* ---------- worksheet engine ---------- */
@@ -949,7 +1044,7 @@ let cur=null,si=0;
 function openTool(id,jump){cur=T.find(t=>t.id===id);if(!cur)return;si=jump?Math.max(0,cur.steps.findIndex(x=>x.s===3)):0;S.ans[id]=S.ans[id]||{};if(location.hash==='#tool-'+id)route();else location.hash='tool-'+id}
 function renderTool(){
  const t=cur,st=t.steps[si],A=S.ans[t.id];
- $('#wsTitle').textContent=t.title;$('#wsMeta').textContent=`Step ${si+1} of ${t.steps.length} · about ${t.mins} min`;
+ $('#wsTitle').textContent=t.title;{const g=GROUPS.find(x=>x.id===groupOf(t.id));$('#backAll').textContent='← '+(g?g.name:'All tools')}$('#wsMeta').textContent=`Step ${si+1} of ${t.steps.length} · about ${t.mins} min`;
  $('#steps').innerHTML=STAGES.map((n,i)=>`<span class="${i===st.s?'on':i<st.s?'past':''}"><i></i>${n}</span>`).join('');
  const el=$('#stage');
  if(st.t==='learn'){el.innerHTML=`<div class="qh"><h3>${st.h}</h3><span class="row"><button class="btn ghost sm" data-handout="${t.id}">${ic('file-text',18)} Handout</button><button class="say" data-say aria-label="Read aloud">${SPK}</button></span></div><div class="learn"><div>${st.body}${H[t.id]?`<p class="key"><b>The key idea:</b> ${H[t.id].key}</p>`:''}${H[t.id]&&H[t.id].note?`<div class="lnote">${ic('info',20)}<div>${H[t.id].note}</div></div>`:''}</div><div class="fig dg">${DIAG[t.id]()}</div></div>`;el.querySelector('[data-say]').onclick=()=>say(st.h+'. '+el.querySelector('.learn>div').textContent)}
@@ -969,7 +1064,7 @@ function renderTool(){
   <h3 style="margin-top:20px">Add to my week</h3><div class="grp"><b>Which days?</b><div class="row">${DAYS.map((d,i)=>`<button class="chip" data-d="${i}" aria-pressed="${days.includes(i)}">${d}</button>`).join('')}</div></div>
   <div class="grp"><b>What time of day?</b><div class="row">${SLOTS.map((s,i)=>`<button class="chip" data-sl="${i}" aria-pressed="${slot==i}">${s}</button>`).join('')}</div></div>
   <div class="grp"><label for="rt"><b>Link it to something you already do (optional)</b></label><select class="txt" id="rt"><option value="">Choose…</option>${['After breakfast','When I take my pills','After brushing my teeth','Before bed','On my lunch break'].map(o=>`<option ${sc&&sc.routine===o?'selected':''}>${o}</option>`).join('')}</select></div>
-  <button class="btn coral" id="schedC">Add to my week</button><p style="margin-top:18px"><button class="btn ghost" data-handout="${t.id}">${ic('printer',18)} View my printable handout</button></p></div></div>`;
+  <button class="btn coral" id="schedC">Add to my week</button> <a class="small" href="#calendar">See my week</a><p style="margin-top:18px"><button class="btn ghost" data-handout="${t.id}">${ic('printer',18)} View my printable handout</button></p></div></div>`;
   let dd=[...days],ss=slot;
   el.querySelector('#saveC').onclick=()=>{S.cards[t.id]=c;save();toast('Saved to My plan')};
   el.querySelector('#favC').onclick=e=>{toggleFav(t.id);e.currentTarget.setAttribute('aria-pressed',S.fav.includes(t.id))};
@@ -987,13 +1082,15 @@ function route(){
  let h=location.hash.slice(1)||'explore';
  if(h.startsWith('tool-')){const id=h.slice(5);if(!cur||cur.id!==id){cur=T.find(t=>t.id===id);si=0;if(cur)S.ans[id]=S.ans[id]||{}}if(!cur)h='explore'}
  let hid=null;if(h.startsWith('handout-')){hid=h.slice(8);if(!H[hid])h='explore'}
- const v=h.startsWith('tool-')?'tool':h.startsWith('handout-')?'handout':h;
+ let gid=null;if(h.startsWith('group-')){gid=h.slice(6);if(!GROUPS.find(g=>g.id===gid))h='explore'}
+ const v=h.startsWith('tool-')?'tool':h.startsWith('handout-')?'handout':h.startsWith('group-')?'group':h;
+ $('#sheet').hidden=true;$('#calForm').hidden=true;
  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
  if(!document.querySelector('.view.on')){$('#v-explore').classList.add('on')}
  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v)||a.removeAttribute('aria-current'));
- document.querySelectorAll('#nav a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ document.querySelectorAll('#nav a').forEach(a=>(a.dataset.v===v||(v==='group'&&a.dataset.v==='explore'))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  if(v==='about'){try{fetch('licenses/lucide-ISC.txt').then(r=>r.ok?r.text():'').then(t=>{$('#lucLic').textContent=t;$('#lucLic').hidden=!t}).catch(()=>{$('#lucLic').hidden=true})}catch(e){}}
- if(v==='explore')renderExplore();if(v==='plan')renderPlan();if(v==='calendar')renderWeek();if(v==='help-now')renderHelp();if(v==='tool')renderTool();if(v==='handout')renderHandout(hid);
+ if(v==='explore')renderExplore();if(v==='group')renderGroup(gid);if(v==='plan')renderPlan();if(v==='calendar')renderWeek();if(v==='help-now')renderHelp();if(v==='tool')renderTool();if(v==='handout')renderHandout(hid);
  window.scrollTo(0,0);
 }
 let snoozed=false,remindTool=null;
@@ -1008,7 +1105,8 @@ $('#remindGo').onclick=()=>{snoozed=true;checkRemind();openTool(remindTool)};
 $('#remindLater').onclick=()=>{snoozed=true;checkRemind();setTimeout(()=>{snoozed=false;checkRemind()},30*60000)};
 $('#prev').onclick=()=>{if(si>0){si--;renderTool();window.scrollTo(0,0)}};
 $('#next').onclick=()=>{if(si<cur.steps.length-1){si++;renderTool();window.scrollTo(0,0)}else{if(!S.cards[cur.id]){const c=cur.mine(S.ans[cur.id]);c.items=c.items.filter(i=>i[1]);S.cards[cur.id]=c;save()}toast('Nice work. Your card is in My plan.');cur=null;location.hash='plan'}};
-$('#backAll').onclick=()=>{location.hash='explore'};
+$('#backAll').onclick=()=>{const g=cur&&groupOf(cur.id);location.hash=g?'group-'+g:'explore'};
+$('#calAdd').onclick=()=>{$('#sheet').hidden=true;calForm({days:[dIdx(new Date())],slot:slotNow()})};
 let lastHash='#explore';$('#hBack').onclick=()=>{location.hash=lastHash&&!lastHash.startsWith('#handout')?lastHash.slice(1):'explore'};
 $('#hPrint').onclick=()=>{try{window.print()}catch(e){toast('Printing is not available here. It works on the installed app.')}};
 $('#why').oninput=e=>{S.why=e.target.value;save()};
@@ -1020,7 +1118,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.fav){toggleFav(b.dataset.fav);renderExplore();return}
  if(b.dataset.f){filter=b.dataset.f;renderExplore();return}
  if(b.dataset.focus){const f=b.dataset.focus;S.focus=S.focus.includes(f)?S.focus.filter(x=>x!==f):[...S.focus,f].slice(-2);save();renderPlan();return}
- if(b.dataset.done){const key=dk(new Date())+'|'+b.dataset.done;S.done[key]=!S.done[key];save();renderPlan();checkRemind();if(S.done[key])toast('Done. Well done for showing up.');return}
+ if(b.dataset.done){const key=dk(new Date())+'|'+b.dataset.done;S.done[key]=!S.done[key];save();renderPlan();renderWeek();checkRemind();if(S.done[key])toast('Done. Well done for showing up.');return}
  if(b.dataset.del){delete S.cards[b.dataset.del];save();renderPlan();return}
  if(b.dataset.unsched){S.sched=S.sched.filter(s=>s.id!==b.dataset.unsched);save();renderWeek();checkRemind();return}
  if(b.dataset.copy){const c=S.cards[b.dataset.copy];const txt=c.title+'\n'+c.items.map(([k,v])=>k+': '+v).join('\n');try{navigator.clipboard.writeText(txt).then(()=>toast('Copied. Paste it in a message to your care team.'),()=>toast('Copy is not available here'))}catch(err){toast('Copy is not available here')}}
