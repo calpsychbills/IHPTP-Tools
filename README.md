@@ -8,23 +8,28 @@ Content is adapted into plain language from the IHPTP Brief Health Psychology Tr
 
 ## What's inside
 
-| Worksheet | Topic | What the patient does |
-|---|---|---|
-| My Stress Map | Stress | Rates stress, spots signs in body, mind, feelings and actions, picks helpers |
-| Square Breathing | Stress | Animated breathing square with before and after ratings |
-| Thinking Traps | Thinking | Swipes trap cards, rewrites "should" as "could", checks a thought: true, kind, helpful? |
-| The Pain Gate | Pain | Builds a live pain gate from openers and closers |
-| Grounding 5-4-3-2-1 | Pain / stress | Guided senses exercise with before and after ratings |
-| My SMART Goal | Goals | Builds a goal piece by piece with a confidence check |
+12 interactive worksheets, each with a clinical diagram and a printable handout that fills in with the patient's answers:
+
+| Tool | Topic | Tool | Topic |
+|---|---|---|---|
+| My Stress Map | Stress | The Pain Gate | Pain |
+| Square Breathing (with a no-hold option) | Stress | Grounding 5-4-3-2-1 | Pain |
+| Window of Tolerance | Stress | Better Sleep Plan | Sleep |
+| Thinking Traps | Thinking | My Craving Plan (4 Ds) | Habits |
+| Reverse the Cycle of Depression | Mood | My SMART Goal | Goals |
+| Reverse the Cycle of Anxiety | Mood | Values Compass | Goals |
 
 Every worksheet follows the same five steps: **Learn → Notice → Reflect → Try → Make it mine**.
 
 Other features:
-- **My plan:** focus areas, "why it matters," favorites, saved cards, today's list
-- **My week:** calendar with in-app reminders (morning, midday, evening, bedtime)
-- **Help now:** 911, 988, Crisis Text Line, and quick calming tools
-- **Read-aloud** on lessons and questions, large tap targets, light and dark mode
-- **Works offline** and **installs as an icon** on phones and computers
+- **First-open screen** explaining what MindTools is and is not (not a crisis service; adults 18+)
+- **Safety prompts:** if a patient types words suggesting thoughts of suicide or self-harm, a caring message with 988 and 911 appears (checked on the device only)
+- **Practice now:** jump straight to the exercise in any tool already completed
+- **My plan:** focus areas, favorites, saved cards, today's list, and **My data** (backup, restore, erase)
+- **My week:** calendar with in-app reminders
+- **Help now:** 911, 988, Crisis Text Line, and one-tap calming tools
+- **Accessibility:** read-aloud, text-size button, large tap targets, light and dark mode
+- **Works offline**, **installs as an icon**, and uses no outside services (fonts and icons are included)
 
 ## Privacy
 
@@ -57,6 +62,14 @@ Worksheets live in the `T` array in `index.html`. Each one is a list of steps us
 - `reflect`: open questions with tap-in examples
 - `custom`: an interactive tool (breathing square, pain gate, etc.)
 - `mine`: the personal card, save, favorite, and add-to-my-week
+
+## Clinical review
+
+Content is a draft pending review by the IHPTP clinical team. Safety wording, cautions (for example, the breathing caution and the onboarding text) and medical notes on the handouts should be checked before wide use.
+
+## Licenses
+
+Icons: Lucide (ISC). Fonts: Atkinson Hyperlegible and Lexend (SIL Open Font License 1.1). Full texts are in the `licenses` folder.
 
 ## Important
 
