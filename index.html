@@ -334,7 +334,7 @@ textarea{width:100%;min-height:80px;padding:12px;border:2px solid var(--line);bo
 .wave svg{width:100%;height:auto;display:block;margin:8px 0}
 .about h3{margin-top:22px}.about p,.about li{max-width:68ch}
 .about pre{white-space:pre-wrap;font-size:13px;background:var(--card);padding:12px;border-radius:10px;max-height:220px;overflow:auto}
-@media(max-width:600px){.fig.dg,.hfig{overflow-x:auto}.fig.dg svg,.hfig svg{min-width:540px}.fig.dg::after,.hfig::after{content:'Swipe sideways to see the whole picture';display:block;position:sticky;left:0;font-size:13px;color:var(--mute);margin-top:6px}}
+
 </style>
 <style>
 .pmr{text-align:center;padding:18px;background:var(--bg);border-radius:16px;border:1px solid var(--line);margin:14px 0}
@@ -470,6 +470,37 @@ svg text.said{outline:none;fill:#c94a2b!important}
 .shuf{background:radial-gradient(circle at 50% 30%,#22305a,#121a2e);color:#e6ecf7;border-radius:18px;min-height:210px;display:grid;place-items:center;align-content:center;gap:10px;text-align:center;padding:24px}
 .shuf b{font-family:Lexend,sans-serif;font-size:42px;color:#fff;font-weight:600}.shuf .small{color:#b8c4da;font-size:16px}
 </style>
+
+<style>
+/* phone fixes: icons keep their size, pictures fit the screen */
+.fig .dgc svg,.hfig .dgc svg,.dgcard svg,.dgl svg,.dgpair svg,.bdi svg,.zone svg,.chip svg,.btn svg,.say svg{min-width:0!important;max-width:none;flex:none}
+.fig .dgc svg,.hfig .dgc svg,.dgcard svg,.dgl svg,.dgpair svg{width:22px!important;height:22px!important}
+.fig.dg>svg,.hfig>svg,.fig.dg .dgw>svg,.hfig .dgw>svg{width:100%;height:auto;min-width:0}
+.fig,.hfig{position:relative}
+.zbtn svg{width:18px!important;height:18px!important;min-width:0!important;flex:none}
+.zbtn{display:none;position:absolute;top:8px;right:8px;z-index:2;border:1px solid var(--line);background:rgba(255,255,255,.94);color:#1d3f66;border-radius:999px;padding:6px 12px 6px 9px;font:700 14px/1 "Atkinson Hyperlegible",sans-serif;align-items:center;gap:6px;min-height:36px;cursor:pointer;box-shadow:0 1px 4px rgba(15,42,68,.12)}
+.zbtn svg{width:18px;height:18px}
+@media(max-width:700px){
+ .zbtn{display:inline-flex}
+ .stage{padding:16px 12px}
+ .learn2 .fig.dg,.fig.dg{padding:44px 6px 8px;border-radius:14px}
+ .fig.dg .dgc{padding:0 4px 4px}
+ .fig:has(>.zbtn):not(.dg),.hfig:has(>.zbtn){padding-top:44px}
+ .tapnote{font-size:14px}
+ .hfig{overflow:visible}
+}
+@media print{.zbtn{display:none!important}}
+.zov{position:fixed;inset:0;z-index:1000;background:#fff;display:flex;flex-direction:column}
+.zov[hidden]{display:none}
+.zbar{display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);background:#f6f8fb}
+.zbar .zt{flex:1;font-size:14px;color:#556373;line-height:1.3}
+.zbar button{min-width:48px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;font:700 18px/1 "Atkinson Hyperlegible",sans-serif;color:#1d3f66;cursor:pointer}
+.zbar .zx{background:#1d3f66;color:#fff;border-color:#1d3f66;padding:0 16px;font-size:16px}
+.zsc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px}
+.zin svg{width:100%!important;height:auto!important;min-width:0!important;display:block!important}
+.zin .dgc{display:none!important}
+body.zopen{overflow:hidden}
+</style>
 <section class="view" id="v-tool">
  <div class="ws-top"><button class="btn ghost" id="backAll">All tools</button><span class="muted small" id="wsMeta"></span></div>
  <h2 id="wsTitle" style="margin-top:14px"></h2>
@@ -529,7 +560,7 @@ svg text.said{outline:none;fill:#c94a2b!important}
  <h3>Your privacy</h3>
  <ul><li>There are no accounts and no server. Everything you type stays in this browser, on this device.</li><li>Nothing is sent to your clinic or anyone else. If you want your care team to see something, use "Copy to share" or print your handout.</li><li>On a shared device, anyone who opens MindTools can see your answers. You can erase them any time under My plan → My data.</li><li>Some browsers erase website data you have not used for a while. Installing MindTools on your home screen, or making a backup, protects your answers.</li></ul>
  <h3>Clinical content</h3>
- <p>Version 1.6 (December 2026). Content is a draft pending clinical review by the IHPTP team.</p>
+ <p>Version 1.7 (December 2026). Content is a draft pending clinical review by the IHPTP team.</p>
  <h3>Credits and licenses</h3>
  <ul><li>Icons: Lucide (lucide.dev), ISC License. Portions from Feather (Cole Bemis), MIT License.</li><li>Fonts: Atkinson Hyperlegible (Braille Institute of America) and Lexend (The Lexend Project Authors), both under the SIL Open Font License 1.1.</li><li>Full license texts are in the <code>licenses</code> folder of the MindTools repository.</li></ul>
  <pre id="lucLic"></pre>
@@ -1983,6 +2014,18 @@ bodyclock:()=>{const cx=180,cy=165,R=118,ang=m=>(m/1440*360-90)*Math.PI/180,pt=(
 });
 
 Object.assign(H,{"sleepparts": {"kicker": "Handout 41", "dek": "Your body knows how to sleep. Four parts make it easier: sleep aids, behavior, your bedroom and relaxation.", "points": [["A. Sleep aids", "Only with your care team, and usually short-term. Alcohol breaks up sleep."], ["B. Behavior", "Same wake-up time every day. Bed is for sleep. Get up if you can’t sleep."], ["C. Environment", "Dark, cool and quiet. Phone and clock out of sight."], ["D. Relaxation", "Slow breathing, a body scan and a wind-down hour."]], "key": "Small changes in all four parts add up to better sleep.", "two": {"h": "Why sleep matters, and quick bedroom fixes", "cols": [{"t": "Poor sleep affects", "tone": "o", "items": [["utensils", "Hunger", "More hunger hormone, less “I’m full” hormone."], ["zap", "Pain", "Pain feels stronger after poor sleep."], ["heart", "Emotions", "Feelings get bigger, patience gets shorter."], ["shield", "Immunity", "Harder for your body to fight infection."]]}, {"t": "Bedroom fixes", "tone": "c", "items": [["moon", "Dark", "Curtains or an eye mask."], ["smartphone", "Phone away", "Charge it across the room."], ["clock", "Clock turned", "Checking the time keeps you awake."], ["snowflake", "Cool", "A cool room, light layers."]]}]}, "tryT": "Body scan in bed", "trySteps": [["Breathe slow", "In through your nose, a long slow breath out."], ["Scan down", "Feet, legs, belly, chest, shoulders, arms, face. Let each part go loose."], ["Rest", "If thoughts come, notice them and come back to your breath."]], "note": "<b>Talk with your care team</b> before starting or stopping any sleep medicine, and if you snore loudly, stop breathing or gasp in your sleep, or feel very sleepy while driving."}, "sleepthoughts": {"kicker": "Handout 42", "dek": "Worried thoughts about sleep keep the mind on alert. Calmer, truer thoughts help sleep come.", "points": [["Thoughts", "“I must get 8 hours” puts pressure on sleep."], ["Habits", "Watching the clock and staying in bed longer keep the cycle going."], ["Arousal", "A stressed body and a busy mind are too awake to sleep."]], "key": "You can’t force sleep. Calm the thoughts and the body, and let sleep come.", "two": {"h": "Sleep thoughts and helpful thoughts", "cols": [{"t": "Sleep thoughts", "tone": "o", "items": [["circle-alert", "“I must get 8 hours”", "Puts on pressure."], ["circle-alert", "“Tomorrow will be ruined”", "Predicts the worst."], ["circle-alert", "“I have to try harder”", "Effort wakes you up."], ["circle-alert", "“I’ll never sleep well again”", "Feels like forever."]]}, {"t": "Helpful thoughts", "tone": "c", "items": [["circle-check", "“Rest still helps my body”", "Takes the pressure off."], ["circle-check", "“I’ve coped after bad nights”", "True and kind."], ["circle-check", "“I’ll let sleep come”", "Sleep comes on its own."], ["circle-check", "“Sleep can get better”", "Hopeful and true."]]}]}, "tryT": "When your mind races at night", "trySteps": [["Notice it", "“I’m thinking, not sleeping. That’s OK.”"], ["Shuffle your mind", "Picture calm, random things for a few seconds each: an apple, a kite, a river."], ["Still awake?", "After about 20 minutes, get up and do something calm in low light."]]}, "bodyclock": {"kicker": "Handout 43", "dek": "Your body clock tells you when to feel awake and when to feel sleepy. Light and timing set it each day.", "points": [["Morning light", "Daylight soon after waking tells your body it is morning."], ["Steady timing", "The same wake-up time every day, even on days off, is the strongest signal."], ["Calm evenings", "Dim lights and screens at night help your body get ready for sleep."]], "key": "Get up at the same time every day and get morning light. Your bedtime sleepiness will follow.", "two": {"h": "A day that helps your sleep", "cols": [{"t": "Morning and daytime", "tone": "c", "items": [["alarm-clock", "Same wake-up time", "Even after a bad night."], ["sun", "Morning light", "Curtains open, or step outside."], ["footprints", "Move", "Any time in the day."], ["bed", "Naps", "Up to 20 minutes, early afternoon, only if needed."]]}, {"t": "Afternoon and evening", "tone": "o", "items": [["coffee", "Last caffeine", "About 8 hours before bed."], ["utensils", "Big meals", "Finish a few hours before bed."], ["moon", "Dim the lights", "An hour before bed."], ["smartphone", "Screens down", "Start your wind-down."]]}]}, "tryT": "Morning reset", "trySteps": [["Same time", "Get up at your usual time, every day."], ["Light and move", "Open the curtains or step outside. Stretch or walk."], ["Caffeine early", "Enjoy it in the morning. Stop by early afternoon."]]}});
+/* ---------- phone card versions for text-heavy pictures ---------- */
+const PCARD=(c,i,h,rows)=>`<div class="dgcard" style="--c:${c}"><b>${ic(i,20)} ${h}</b>${rows.map(([l,t])=>`<p>${l?`<span>${l}</span>`:''}${t}</p>`).join('')}</div>`;
+const withCards=(id,cards)=>{const f=DIAG[id];if(!f)return;DIAG[id]=(...a)=>{const out=f(...a);return out.includes('class="dgw"')?out:DGW(out,cards)}};
+withCards('stress',[PCARD('#c94a2b','heart-pulse','Body',[['','Headaches, tight muscles, upset stomach, poor sleep']]),PCARD('#1d3f66','brain','Mind',[['','Worry, racing thoughts, hard to focus']]),PCARD('#a3324f','heart','Feelings',[['','Irritable, overwhelmed, nervous, sad']]),PCARD('#1d6e8a','footprints','Actions',[['','Pulling away, snapping at people, eating more']])].join(''));
+withCards('window',[PCARD('#c94a2b','zap','Too revved up',[['','Fight or flight: racing heart, anger, panic']]),PCARD('#1d6e8a','circle-check','My window: just right',[['','Stress goes up and down, but I can think and cope']]),PCARD('#6a4c9c','snowflake','Shut down',[['','Freeze: numb, spaced out, exhausted, hopeless']])].join(''));
+withCards('bp',[PCARD('#2f7d5b','circle-check','Normal',[['Top number','Less than 120'],['Bottom number','and less than 80']]),PCARD('#a77a0c','circle-alert','Elevated',[['Top number','120 to 129'],['Bottom number','and less than 80']]),PCARD('#b5651d','circle-alert','High, stage 1',[['Top number','130 to 139'],['Bottom number','or 80 to 89']]),PCARD('#c94a2b','circle-alert','High, stage 2',[['Top number','140 or higher'],['Bottom number','or 90 or higher']]),PCARD('#8f1d1d','phone','Very high',[['Top number','Higher than 180'],['Bottom number','and/or higher than 120']])].join(''));
+withCards('sleepparts',[PCARD('#6a4c9c','pill','A. Sleep aids',[['','Only with your care team. Usually short-term help.']]),PCARD('#1d6e8a','repeat','B. Behavior',[['','Same wake-up time. Bed is for sleep.']]),PCARD('#2f4c86','moon','C. Environment',[['','Dark, cool and quiet. Phone away from the bed.']]),PCARD('#2f7d5b','wind','D. Relaxation',[['','Slow breathing, body scan, wind-down.']])].join(''));
+withCards('goal',[['S','Specific','What exactly?','#1d3f66'],['M','Measurable','How much?','#1d6e8a'],['A','Attainable','Small enough?','#c94a2b'],['R','Relevant','Why it matters','#a3324f'],['T','Timed','When?','#6a4c9c']].map(([L,h,t,c])=>PCARD(c,'target',`${L}: ${h}`,[['',t]])).join(''));
+withCards('bodyclock',[PCARD('#a77a0c','sun','Wake up',[['','Same time every day. Get morning light.']]),PCARD('#8a5a12','coffee','Last caffeine',[['','About 8 hours before bed (2 PM for a 10 PM bedtime).']]),PCARD('#2f4c86','moon','Dim lights and screens',[['','About an hour before bed.']]),PCARD('#1d3f66','bed','Bed',[['','When you feel sleepy.']])].join(''));
+withCards('diabetes',[PCARD('#a77a0c','droplet','Sugar from food',[['','Travels in your blood to your cells for energy.']]),PCARD('#1d3f66','key','Insulin is the key',[['','It opens the cells so sugar can get in.']]),PCARD('#c94a2b','circle-alert','Not enough key, or a stuck lock',[['','Sugar builds up in the blood, which harms eyes, nerves and kidneys.']]),PCARD('#2f7d5b','circle-check','What helps the key work',[['','Movement, balanced meals, sleep, stress care, and medicine as prescribed.']])].join(''));
+withCards('plate',[PCARD('#2f7d5b','salad','Half the plate',[['','Vegetables and fruit']]),PCARD('#a77a0c','utensils','A quarter',[['','Whole grains']]),PCARD('#a3324f','utensils','A quarter',[['','Protein: beans, fish, chicken']]),PCARD('#1d6e8a','glass-water','Drink',[['','Water']]),PCARD('#2f7d5b','circle-check','More',[['','Vegetables, fruit, beans, nuts, whole grains, fish, low-fat dairy']]),PCARD('#c94a2b','circle-alert','Less',[['','Salt, sugar, soda, processed and fried foods']])].join(''));
+
 const GROUPS=[
  {id:'stress',name:'Stress and Relaxation',icon:'wind',color:'#c94a2b',desc:'Calm your body and handle stress.',src:'Skills for Improving Health and Reducing Stress',tools:['stress','breath','relax','window','fff','resilience'],soon:[]},
  {id:'mood',name:'Mood and Anxiety',icon:'sun',color:'#6a4c9c',desc:'Lift low mood and face worry, one step at a time.',src:'Depression and Anxiety Skills',tools:['cycle','anxiety','panic'],soon:[]},
@@ -2193,6 +2236,28 @@ route();checkRemind();setInterval(checkRemind,60000);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;const s=$('#install');s.innerHTML='<button class="btn" id="inst" style="margin:0 0 12px">Install MindTools on this device</button><br>';$('#inst').onclick=()=>{deferred.prompt();deferred=null;s.innerHTML=''}});
 }
+
+/* ---------- tap to enlarge pictures on phones ---------- */
+(()=>{
+ const ov=document.createElement('div');ov.className='zov';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Enlarged picture');
+ ov.innerHTML=`<div class="zbar"><span class="zt">Drag to move around. Turn your phone sideways for a bigger view.</span><button data-zz="-" aria-label="Zoom out">−</button><button data-zz="+" aria-label="Zoom in">+</button><button class="zx">Close</button></div><div class="zsc"><div class="zin"></div></div>`;
+ document.body.appendChild(ov);
+ let z=1,back=null;const zin=ov.querySelector('.zin');
+ const fit=()=>{zin.style.width=Math.round(z*100)+'%'};
+ const close=()=>{ov.hidden=true;document.body.classList.remove('zopen');zin.innerHTML='';if(back)back.focus()};
+ ov.querySelector('.zx').onclick=close;
+ ov.querySelectorAll('[data-zz]').forEach(b=>b.onclick=()=>{z=Math.max(1,Math.min(4,z*(b.dataset.zz==='+'?1.4:1/1.4)));fit()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()});
+ const open=(fig,btn)=>{const svg=fig.querySelector('.dgw>svg')||fig.querySelector(':scope>svg')||fig.querySelector('svg[role=img]');if(!svg)return;
+  back=btn;zin.innerHTML=svg.outerHTML;const vb=(svg.getAttribute('viewBox')||'0 0 520 300').split(/[ ,]+/).map(Number),wide=vb[2]/Math.max(1,vb[3]);
+  z=Math.max(1,Math.min(2.2,(wide>1.2?560:440)/Math.max(320,window.innerWidth-24)));fit();ov.hidden=false;document.body.classList.add('zopen');ov.querySelector('.zx').focus();ov.querySelector('.zsc').scrollTo(0,0)};
+ const ZI='<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+ const SEL='.fig.dg,.hfig,.fig';const add=root=>{const C=new Set(root.querySelectorAll?root.querySelectorAll(SEL):[]);const up=root.closest&&root.closest(SEL);if(up)C.add(up);C.forEach(f=>{if(f.querySelector(':scope>.zbtn')||f.closest('.hmap')||f.closest('.zov')||f.closest('.cvbg'))return;const svg=f.querySelector('.dgw>svg')||f.querySelector(':scope>svg')||f.querySelector(':scope>div>svg[role=img]');if(!svg)return;
+  const vb=(svg.getAttribute('viewBox')||'').split(/[ ,]+/).map(Number);if(vb.length===4&&vb[2]<300)return;
+  const b=document.createElement('button');b.className='zbtn';b.type='button';const cardsOnly=!!f.querySelector('.dgw');b.innerHTML=ZI+(cardsOnly?'See the picture':'Enlarge');b.setAttribute('aria-label',cardsOnly?'See the full picture':'Enlarge this picture');b.onclick=e=>{e.stopPropagation();open(f,b)};f.prepend(b)})};
+ new MutationObserver(ms=>{if(!ov.hidden)return;for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){add(n.parentElement||n)}}).observe(document.body,{childList:true,subtree:true});
+ add(document);
+})();
 </script>
 </body>
 </html>
