@@ -8,7 +8,7 @@ Content is adapted into plain language from the IHPTP Brief Health Psychology Tr
 
 ## What's inside
 
-28 interactive worksheets, each with a clinical diagram and a printable handout that fills in with the patient's answers:
+40 interactive worksheets, each with a clinical diagram and a printable handout that fills in with the patient's answers:
 
 | Tool | Topic | Tool | Topic |
 |---|---|---|---|
@@ -26,6 +26,12 @@ Content is adapted into plain language from the IHPTP Brief Health Psychology Tr
 | Drop the Rope | Mindfulness | Headaches and Migraines | Pain |
 | Diabetes: Sugar, Stress and Mood | Health | My Quit Plan | Habits |
 | Problem-Solving | Goals | The Four Horsemen and Their Antidotes | Goals |
+| Stress and Resilience | Stress | ACCEPTS: Get Through a Hard Moment | Thinking |
+| Behavioral Chain Analysis | Thinking | Seven Attitudes of Mindfulness | Mindfulness |
+| Acceptance and Persistence | Mindfulness | Pain, Thoughts and Feelings | Pain |
+| How Sleep Works | Sleep | Healthy Plate and Heart-Healthy Eating | Health |
+| Starting a Medicine for Mood | Health | Assertive Communication | Goals |
+| GIVE and FAST | Goals | Building Strong Relationships | Goals |
 
 Every worksheet follows the same five steps: **Learn → Notice → Reflect → Try → Make it mine**.
 
