@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MindTools</title>
-<meta name="claude:search" content="MindTools is a patient-facing skills app for integrated behavioral health in primary care. People explore interactive worksheets on stress, breathing, thinking traps, pain, grounding and goal setting, each moving through learn, notice, reflect, try and make-it-mine steps. They save personal cards, favorite tools and schedule practice on a weekly calendar with in-app reminders. Plain-language, read-aloud design in calm blue and coral, like a pocket deck of therapy cards.">
+<meta name="claude:search" content="MindTools is a patient-facing skills app for integrated behavioral health in primary care. People explore interactive worksheets on stress, breathing, thinking traps, pain, grounding and goal setting, each moving through learn, notice, reflect, try and make-it-mine steps. They save personal cards, favorite tools and schedule practice on a weekly calendar with in-app reminders. Illustrated, plain-language, read-aloud design in calm blue and coral, with friendly people scenes on every tool card, like a pocket deck of therapy cards.">
 <meta name="theme-color" content="#163d68">
 <meta name="description" content="MindTools: interactive health psychology skills and worksheets. Healthy Minds, Healthy Bodies, Healthy Communities.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -79,12 +79,22 @@ nav a.help{margin-inline-start:auto;background:var(--coral);border-radius:12px;m
 main{padding-block:28px 60px}
 .view{display:none}.view.on{display:block}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:18px}
-.tool{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px;position:relative}
-.tool h3{margin:0;padding-inline-end:44px}
-.tool .ic{width:52px;height:52px;border-radius:14px;background:var(--sky);display:grid;place-items:center;color:var(--blue)}
+.tool{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;overflow:hidden;transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column;gap:8px;position:relative}
+.tool h3{margin:0}.tool:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(20,32,46,.12)}
+.tool .cv{margin:-18px -18px 4px;border-radius:16px 16px 0 0;overflow:hidden;line-height:0}
+.tool .cv svg{width:100%;height:auto;display:block}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;width:max-content}
+.tag.Stress{background:#fbe3da;color:#a63a1f}.tag.Thinking{background:#e3ecf8;color:#1d4f86}.tag.Pain{background:#f9dfe6;color:#9b2c4a}.tag.Goals{background:#e0f1f4;color:#1d6e8a}
+.hero{border-radius:24px;overflow:hidden;line-height:0;margin-bottom:22px}
+.hero svg{width:100%;height:clamp(170px,30vw,290px);display:block}
+.story{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 8px}
+.story div{background:var(--card);border-radius:14px;padding:12px;font-size:15px;border-top:5px solid var(--blue)}
+.story div:nth-child(2){border-color:var(--coral)}.story div:nth-child(3){border-color:#5d8fc4}.story div:nth-child(4){border-color:#1d6e8a}
+.story b{display:block;font-family:Lexend,sans-serif}
+@media(max-width:700px){.story{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tool .meta{font-size:14px;color:var(--mute);font-weight:700}
 .tool .go{margin-top:auto}
-.heart{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--mute);display:grid;place-items:center}
+.heart{position:absolute;top:12px;right:12px;width:46px;height:46px;border-radius:50%;border:0;background:#fff;color:#8a97a5;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:1}
 .heart[aria-pressed=true]{color:var(--coral)}
 .sug{display:inline-block;background:var(--coralBg);color:var(--coral);font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;width:max-content}
 .soon{margin-top:34px;padding:18px;border:2px dashed var(--line);border-radius:18px}
@@ -92,8 +102,10 @@ main{padding-block:28px 60px}
 </style>
 <main class="wrap">
 <section class="view" id="v-explore">
- <h2>Explore tools</h2>
+ <div class="hero" id="hero"></div>
+ <h2>Small skills. Real change.</h2>
  <p class="muted">Pick anything that looks helpful. Each tool takes a few minutes. You can stop any time.</p>
+ <div class="story"><div><b>Learn</b>Why it happens</div><div><b>Notice</b>How it shows up in you</div><div><b>Try</b>A skill, right now</div><div><b>Make it mine</b>Save it and plan it</div></div>
  <div class="row" id="filters" role="group" aria-label="Filter tools"></div>
  <div class="grid" id="toolGrid"></div>
  <div class="soon">
@@ -108,8 +120,10 @@ main{padding-block:28px 60px}
 .today ul{list-style:none;margin:0;padding:0}
 .done-b{width:46px;height:46px;border-radius:50%;border:2px solid var(--blue);background:transparent;color:var(--blue);font-weight:700}
 .done-b[aria-pressed=true]{background:var(--blue);color:var(--bg)}
-.pcard{background:var(--bg);border:2px solid var(--blue);border-radius:16px;padding:16px;position:relative}
-.pcard h4{font-family:Lexend,sans-serif;margin:0 0 8px;font-size:18px;color:var(--blue)}
+.pcard{background:var(--bg);border:2px solid var(--blue);border-radius:18px;position:relative;overflow:hidden;box-shadow:0 10px 24px rgba(20,32,46,.12)}
+.pcard h4{font-family:Lexend,sans-serif;margin:0;font-size:19px;color:#fff;background:var(--blue);padding:14px 16px 14px 70px;position:relative;min-height:58px;display:flex;align-items:center}
+.pcard h4 svg{position:absolute;left:12px;top:9px;width:44px;height:44px;border-radius:12px;background:#fff}
+.pcard .pb{padding:4px 16px 16px}
 .pcard dl{margin:0}.pcard dt{font-weight:700;font-size:14px;color:var(--mute);margin-top:8px}.pcard dd{margin:0}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
 .why{width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
@@ -171,11 +185,13 @@ main{padding-block:28px 60px}
 
 <style>
 .ws-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-.steps{display:flex;gap:6px;margin:16px 0 22px;flex-wrap:wrap}
-.steps span{flex:1 1 90px;text-align:center;font-size:13px;font-weight:700;padding:8px 4px;border-radius:10px;background:var(--card);color:var(--mute);border:2px solid transparent}
-.steps span.on{border-color:var(--blue);color:var(--blue);background:var(--sky)}
-.steps span.past{color:var(--blue)}
-.stage{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,30px);min-height:320px}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:18px 0 24px;position:relative}
+.steps::before{content:'';position:absolute;left:10%;right:10%;top:13px;height:4px;background:var(--line);border-radius:2px}
+.steps span{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mute);text-align:center;line-height:1.2}
+.steps i{width:30px;height:30px;border-radius:50%;background:var(--bg);border:4px solid var(--line);display:block}
+.steps span.past{color:var(--blue)}.steps span.past i{background:var(--blue);border-color:var(--blue)}
+.steps span.on{color:var(--ink)}.steps span.on i{background:var(--coral);border-color:var(--coral);box-shadow:0 0 0 6px var(--coralBg)}
+.stage{background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:0 8px 30px rgba(20,32,46,.06);padding:clamp(18px,3vw,30px);min-height:320px}
 .qh{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
 .say{flex:none;width:46px;height:46px;border-radius:50%;border:2px solid var(--blue);background:var(--bg);color:var(--blue);display:grid;place-items:center}
 .learn{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:center}
@@ -192,7 +208,7 @@ textarea{width:100%;min-height:80px;padding:12px;border:2px solid var(--line);bo
 .delta{margin-top:10px;font-weight:700;color:var(--ok)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .3s}
 .toast.on{opacity:1}
-.fig svg{width:100%;height:auto;display:block}
+.fig svg{width:100%;height:auto;display:block}.fig.art svg{border-radius:18px}
 .traps{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
 .trap{flex:0 0 min(300px,82%);scroll-snap-align:start;background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
 .trap.me{border-color:var(--coral)}
@@ -362,6 +378,23 @@ function smartTry(el,A){
 }
 const goalText=A=>A.act?`I will ${A.act.replace(/^i will /i,'')}${A.mins?` for ${A.mins} minutes`:''}${A.days?`, ${A.days} day${A.days>1?'s':''} a week`:''}${A.slot!=null?`, in the ${SLOTS[A.slot].toLowerCase()}`:''}.`:'';
 
+
+/* ---------- illustrations: coral = stress state, blue = rest state ---------- */
+const P=(x,y,k,sk,sh,hr)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-24 72q0-48 24-48t24 48z" fill="${sh}"/><path d="M-6 24h12v6a6 6 0 0 1-12 0z" fill="${sk}"/><circle cx="0" cy="6" r="15" fill="${sk}"/><path d="M-16 6q-1-20 16-20t16 20q-5-9-16-10q-11 1-16 10z" fill="${hr}"/><circle cx="-5" cy="8" r="1.7" fill="#2a1a12"/><circle cx="5" cy="8" r="1.7" fill="#2a1a12"/><path d="M-5 14q5 4 10 0" stroke="#2a1a12" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>`;
+const SH=(x,y,w)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="6" fill="#14202e" opacity=".1"/>`;
+const ZIG=(x,y)=>`<path d="M${x} ${y}l9-10 9 10 9-10 9 10" stroke="#e0603e" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+const WAVE=(x,y)=>`<path d="M${x} ${y}q9-9 18 0t18 0t18 0" stroke="#1d4f86" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+const SCENE={
+stress:`<rect width="320" height="180" fill="#fbe3da"/><path d="M175 0H320V180H125z" fill="#dbe8f7"/>${ZIG(28,48)}${ZIG(46,112)}${ZIG(20,150)}${WAVE(232,44)}${WAVE(246,110)}${WAVE(226,150)}<circle cx="104" cy="44" r="6" fill="#e0603e"/><circle cx="214" cy="140" r="6" fill="#1d4f86"/>${SH(160,170,48)}${P(160,70,1.32,'#c68b62','#1d4f86','#3a2618')}`,
+breath:`<rect width="320" height="180" fill="#dbe8f7"/><rect x="92" y="18" width="136" height="136" rx="12" fill="none" stroke="#9cb8d8" stroke-width="4" stroke-dasharray="10 8"/><circle cx="92" cy="154" r="9" fill="#e0603e"/><circle cx="160" cy="134" r="62" fill="#fff" opacity=".3"/><circle cx="160" cy="134" r="44" fill="#fff" opacity=".35"/>${SH(160,172,46)}${P(160,70,1.3,'#f1c7a5','#5d8fc4','#7a4a2a')}<circle cx="160" cy="140" r="8" fill="#fff" stroke="#1d4f86" stroke-width="3"/><path d="M40 60q14-12 28 0M252 60q14-12 28 0M36 96q14-12 28 0M256 96q14-12 28 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+think:`<rect width="320" height="180" fill="#e7eefb"/>${SH(96,172,44)}${P(96,78,1.3,'#8d5a3b','#e0603e','#1e1410')}<circle cx="140" cy="70" r="5" fill="#fff"/><circle cx="156" cy="58" r="8" fill="#fff"/><g fill="#fff" transform="translate(-8 22)"><circle cx="200" cy="60" r="30"/><circle cx="236" cy="48" r="32"/><circle cx="268" cy="66" r="27"/><circle cx="234" cy="84" r="28"/><circle cx="196" cy="86" r="20"/></g><path d="M178 88c6-22 26 14 8 2s-14 20 6 8 4-18 10-6" stroke="#e0603e" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M222 92h30m-9-8 9 8-9 8" stroke="#1d4f86" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+gate:`<rect width="320" height="180" fill="#fbe3da"/><rect y="146" width="320" height="34" fill="#f6d2c6"/><path d="M20 72h118M20 98h118M20 124h118" stroke="#e0603e" stroke-width="5" stroke-linecap="round" opacity=".55"/><path d="M20 98h200m-12-9 12 9-12 9" stroke="#e0603e" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="142" y="46" width="11" height="104" rx="3" fill="#1d4f86"/><rect x="186" y="46" width="11" height="104" rx="3" fill="#1d4f86"/><path d="M153 60h33M153 84h33M153 60l33 24" stroke="#1d4f86" stroke-width="5"/><path d="M153 112h33M153 136h33" stroke="#1d4f86" stroke-width="5"/>${SH(272,170,28)}${P(272,94,.95,'#5b3a29','#5d8fc4','#1e1410')}`,
+ground:`<rect width="320" height="180" fill="#dbe8f7"/><path d="M78 92m-44 0a44 44 0 1 1 44 44a30 30 0 1 1-30-30a17 17 0 1 1 17 17" stroke="#e0603e" stroke-width="4" fill="none" opacity=".45" stroke-linecap="round"/><rect y="150" width="320" height="30" fill="#b8d1ee"/>${[5,4,3,2,1].map((n,i)=>`<circle cx="${96+i*32}" cy="26" r="13" fill="#fff" stroke="#1d4f86" stroke-width="3"/><text x="${96+i*32}" y="31" text-anchor="middle" font-family="Lexend,sans-serif" font-size="14" fill="#1d4f86">${n}</text>`).join('')}${SH(214,152,42)}${P(214,64,1.24,'#c68b62','#1d6e8a','#3a2618')}<path d="M196 152v12M214 152v16M232 152v12" stroke="#1d4f86" stroke-width="3" stroke-linecap="round" opacity=".5"/>`,
+goal:`<rect width="320" height="180" fill="#fbe3da"/><path d="M30 180v-22h48v-28h48v-28h48v-28h48v-28h40V180z" fill="#f6d2c6"/><path d="M30 158h48v-28h48v-28h48v-28h48v-28h40" stroke="#e9b7a7" stroke-width="3" fill="none"/><path d="M238 46V8" stroke="#1d4f86" stroke-width="4" stroke-linecap="round"/><path d="M240 9h26l-8 9 8 9h-26z" fill="#e0603e"/>${SH(102,130,20)}${P(102,74,.78,'#f1c7a5','#1d4f86','#b8742f')}<path d="M140 46l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#fff"/>`};
+const cover=(id,lab)=>`<svg viewBox="0 0 320 180" role="img" aria-label="${lab||''}">${SCENE[id]||''}</svg>`;
+const mini=id=>`<svg viewBox="70 0 180 180" aria-hidden="true">${SCENE[id]||''}</svg>`;
+const HERO=`<svg viewBox="0 0 960 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Three people standing together on a hillside path under a soft sky"><rect width="960" height="300" fill="#dbe8f7"/><circle cx="820" cy="78" r="46" fill="#fff" opacity=".75"/><circle cx="820" cy="78" r="70" fill="#fff" opacity=".25"/><path d="M120 70q16-14 32 0t32 0M660 50q16-14 32 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M0 214Q240 140 480 204T960 186V300H0z" fill="#b8d1ee"/><path d="M0 252Q300 198 600 248T960 236V300H0z" fill="#9cb8d8"/><g fill="#fff" opacity=".85"><ellipse cx="160" cy="280" rx="26" ry="7"/><ellipse cx="236" cy="262" rx="22" ry="6"/><ellipse cx="740" cy="262" rx="22" ry="6"/><ellipse cx="810" cy="280" rx="26" ry="7"/></g>${SH(330,252,40)}${P(330,150,1.42,'#8d5a3b','#e0603e','#1e1410')}${SH(480,244,44)}${P(480,130,1.6,'#f1c7a5','#1d4f86','#7a4a2a')}${SH(630,254,40)}${P(630,152,1.4,'#c68b62','#5d8fc4','#2a1a12')}<g><rect x="380" y="62" width="36" height="36" rx="6" fill="none" stroke="#1d4f86" stroke-width="4"/><circle cx="380" cy="98" r="6" fill="#e0603e"/><path d="M552 72q8-10 16 0q8-10 16 0q0 12-16 22q-16-10-16-22z" fill="#e0603e"/><path d="M220 120q9-9 18 0t18 0" stroke="#1d4f86" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M712 116l8-9 8 9 8-9" stroke="#e0603e" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
+
 /* ---------- worksheet content ---------- */
 const WHEN=['When I wake up','Before bed','When pain flares','Before a hard talk','When I feel angry','In the waiting room','When I can\'t stop worrying'];
 const list=a=>(a&&a.length)?a.join(', '):'';
@@ -426,13 +459,14 @@ const FOCUS=[['Handle stress','Stress'],['Worry less','Thinking'],['Feel less do
 /* ---------- views ---------- */
 let filter='All';
 function toolCard(t){const fav=S.fav.includes(t.id),sug=FOCUS.some(f=>S.focus.includes(f[0])&&f[1]===t.topic);
- return `<article class="tool"><div class="ic">${IC[t.id==='think'?'think':t.id]}</div><button class="heart" data-fav="${t.id}" aria-pressed="${fav}" aria-label="Save ${t.title} to favorites">${HEART}</button>${sug?'<span class="sug">Fits your plan</span>':''}<h3>${t.title}</h3><div class="meta">${t.topic} · ${t.mins} min</div><p style="margin:0">${t.blurb}</p><button class="btn go" data-open="${t.id}">Start</button></article>`}
+ return `<article class="tool"><div class="cv">${cover(t.id)}</div><button class="heart" data-fav="${t.id}" aria-pressed="${fav}" aria-label="Save ${t.title} to favorites">${HEART}</button>${sug?'<span class="sug">Fits your plan</span>':''}<span class="tag ${t.topic}">${t.topic} · ${t.mins} min</span><h3>${t.title}</h3><p style="margin:0">${t.blurb}</p><button class="btn go" data-open="${t.id}">Start</button></article>`}
 function renderExplore(){
  $('#filters').innerHTML=['All','Stress','Thinking','Pain','Goals'].map(f=>`<button class="chip" data-f="${f}" aria-pressed="${f===filter}">${f}</button>`).join('');
  $('#toolGrid').innerHTML=T.filter(t=>filter==='All'||t.topic===filter).map(toolCard).join('');
+ $('#hero').innerHTML=HERO;
  $('#soon').innerHTML=SOON.map(s=>`<span>${s}</span>`).join('');
 }
-function cardHTML(id,del){const c=S.cards[id];if(!c)return'';return `<div class="pcard"><h4>${esc(c.title)}</h4><dl>${c.items.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl><div class="row" style="margin-top:12px"><button class="btn ghost" data-copy="${id}">Copy to share</button><button class="btn ghost" data-open="${id}">Open</button>${del?`<button class="btn ghost" data-del="${id}">Remove</button>`:''}</div></div>`}
+function cardHTML(id,del){const c=S.cards[id];if(!c)return'';return `<div class="pcard"><h4>${mini(id)}${esc(c.title)}</h4><div class="pb"><dl>${c.items.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl><div class="row" style="margin-top:12px"><button class="btn ghost" data-copy="${id}">Copy to share</button><button class="btn ghost" data-open="${id}">Open</button>${del?`<button class="btn ghost" data-del="${id}">Remove</button>`:''}</div></div></div>`}
 function todayItems(){const d=dIdx(new Date());return S.sched.filter(s=>s.days.includes(d)).sort((a,b)=>a.slot-b.slot)}
 function renderPlan(){
  $('#focus').innerHTML=FOCUS.map(f=>`<button class="chip" data-focus="${f[0]}" aria-pressed="${S.focus.includes(f[0])}">${f[0]}</button>`).join('');
@@ -457,9 +491,9 @@ function openTool(id){cur=T.find(t=>t.id===id);if(!cur)return;si=0;S.ans[id]=S.a
 function renderTool(){
  const t=cur,st=t.steps[si],A=S.ans[t.id];
  $('#wsTitle').textContent=t.title;$('#wsMeta').textContent=`Step ${si+1} of ${t.steps.length} · about ${t.mins} min`;
- $('#steps').innerHTML=STAGES.map((n,i)=>`<span class="${i===st.s?'on':i<st.s?'past':''}">${n}</span>`).join('');
+ $('#steps').innerHTML=STAGES.map((n,i)=>`<span class="${i===st.s?'on':i<st.s?'past':''}"><i></i>${n}</span>`).join('');
  const el=$('#stage');
- if(st.t==='learn'){el.innerHTML=`<div class="qh"><h3>${st.h}</h3><button class="say" data-say aria-label="Read aloud">${SPK}</button></div><div class="learn"><div>${st.body}</div>${st.fig?`<div class="fig">${st.fig()}</div>`:''}</div>`;el.querySelector('[data-say]').onclick=()=>say(st.h+'. '+el.querySelector('.learn>div').textContent)}
+ if(st.t==='learn'){el.innerHTML=`<div class="qh"><h3>${st.h}</h3><button class="say" data-say aria-label="Read aloud">${SPK}</button></div><div class="learn"><div>${st.body}</div><div class="fig${st.fig?'':' art'}">${st.fig?st.fig():cover(t.id,t.title)}</div></div>`;el.querySelector('[data-say]').onclick=()=>say(st.h+'. '+el.querySelector('.learn>div').textContent)}
  else if(st.t==='sliders'){el.innerHTML=`<h3>${st.h}</h3>${st.items.map(([k,q,lo,hi])=>`<div class="sl"><div class="qh"><b>${q}</b><button class="say" data-q="${esc(q)}" aria-label="Read aloud">${SPK}</button></div><div class="val" id="v-${k}">${A[k]??'–'}</div><input type="range" min="0" max="10" value="${A[k]??5}" data-k="${k}" aria-label="${esc(q)}"><div class="ends"><span>0 ${lo}</span><span>10 ${hi}</span></div></div>`).join('')}<p class="delta" id="dl"></p>`;
   const up=()=>{let m='';if(st.cmp&&A[st.cmp[0]]!=null&&A[st.cmp[1]]!=null){const d=A[st.cmp[0]]-A[st.cmp[1]];m=d>0?`Down ${d} point${d>1?'s':''} from before. Your body noticed.`:d===0?'Same as before. That\'s OK, skills get stronger with practice.':'A bit higher than before. That happens. Try again later, or try grounding.'}
    if(st.tip&&A[st.tip]!=null)m=A[st.tip]<7?'Tip: go back and make the goal a little smaller until you feel 7 or more.':'Great. A goal you believe in is a goal you can do.';el.querySelector('#dl').textContent=m};
@@ -471,7 +505,7 @@ function renderTool(){
   el.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const ta=el.querySelector('#r-'+b.dataset.ex);ta.value=b.dataset.v;A[b.dataset.ex]=b.dataset.v;save()})}
  else if(st.t==='custom'){st.run(el,A)}
  else if(st.t==='mine'){const c=t.mine(A);c.items=c.items.filter(i=>i[1]);const sc=S.sched.find(s=>s.ws===t.id);const days=sc?sc.days:[],slot=sc?sc.slot:(A.slot??0);
-  el.innerHTML=`<h3>Here's your card</h3><div class="learn"><div class="pcard"><h4>${esc(c.title)}</h4><dl>${c.items.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')||'<dd class="muted">Go back and add a few answers to fill your card.</dd>'}</dl></div>
+  el.innerHTML=`<h3>Here's your card</h3><div class="learn" style="align-items:start"><div class="pcard"><h4>${mini(t.id)}${esc(c.title)}</h4><div class="pb"><dl>${c.items.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')||'<dd class="muted">Go back and add a few answers to fill your card.</dd>'}</dl></div></div>
   <div><div class="row"><button class="btn" id="saveC">Save to my plan</button><button class="chip" id="favC" aria-pressed="${S.fav.includes(t.id)}">${HEART} Favorite</button></div>
   <h3 style="margin-top:20px">Add to my week</h3><div class="grp"><b>Which days?</b><div class="row">${DAYS.map((d,i)=>`<button class="chip" data-d="${i}" aria-pressed="${days.includes(i)}">${d}</button>`).join('')}</div></div>
   <div class="grp"><b>What time of day?</b><div class="row">${SLOTS.map((s,i)=>`<button class="chip" data-sl="${i}" aria-pressed="${slot==i}">${s}</button>`).join('')}</div></div>

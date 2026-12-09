@@ -1,5 +1,5 @@
 // MindTools offline cache. Bump VERSION whenever you change any file so phones get the update.
-const VERSION = 'mindtools-v1';
+const VERSION = 'mindtools-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
