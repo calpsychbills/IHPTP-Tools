@@ -123,6 +123,15 @@ main,main.wrap{padding-block:28px 60px}
 .soon .row span{background:var(--sky);padding:6px 12px;border-radius:999px;font-size:15px}
 </style>
 <main class="wrap">
+<section class="view" id="v-welcome" aria-labelledby="wlh">
+ <div class="welc">
+  <div class="wdot" aria-hidden="true"></div>
+  <p class="wsub">Welcome to</p>
+  <h1 id="wlh" class="wname">MindTools</h1>
+  <p class="wtag">Healthy Minds, Healthy Bodies, Healthy Communities</p>
+  <div class="row wbtns"><button class="btn coral wgo" id="wGo">Start</button><a class="btn ghost" href="#plan" id="wPlan" hidden>My plan</a></div>
+ </div>
+</section>
 <section class="view" id="v-explore">
  <div class="hero2 slim"><div><h2>Skills for your body and mind</h2><p>Short, practical tools from the IHPTP clinical toolkit, sorted into 8 groups. Pick a group to see its tools. Each tool has a worksheet you do here and a handout you can print.</p></div></div>
  <h2 class="sech">Choose a group</h2>
@@ -500,6 +509,17 @@ svg text.said{outline:none;fill:#c94a2b!important}
 .zin svg{width:100%!important;height:auto!important;min-width:0!important;display:block!important}
 .zin .dgc{display:none!important}
 body.zopen{overflow:hidden}
+</style>
+
+<style>
+.welc{min-height:calc(100vh - 220px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 12px 40px}
+.wdot{width:min(240px,60vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 50%,#163e73 0%,#1f5a9e 22%,rgba(47,111,184,.55) 45%,rgba(90,150,210,.22) 62%,rgba(120,170,225,0) 72%);margin-bottom:22px;animation:wbreathe 8s ease-in-out infinite}
+@keyframes wbreathe{0%,100%{transform:scale(.94)}45%{transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.wdot{animation:none}}
+.wsub{margin:0;font-size:20px;color:var(--mute)}
+.wname{font-family:Lexend,sans-serif;font-size:clamp(40px,9vw,64px);margin:2px 0 8px;color:#1d3f66;letter-spacing:-.01em}
+.wtag{margin:0 0 26px;color:var(--mute);font-size:17px}
+.wbtns{justify-content:center}.wgo{min-width:160px;font-size:19px;padding:14px 28px}
 </style>
 <section class="view" id="v-tool">
  <div class="ws-top"><button class="btn ghost" id="backAll">All tools</button><span class="muted small" id="wsMeta"></span></div>
@@ -2154,7 +2174,7 @@ function toggleFav(id){S.fav=S.fav.includes(id)?S.fav.filter(x=>x!==id):[...S.fa
 
 /* ---------- routing, reminders, events ---------- */
 function route(){
- let h=location.hash.slice(1)||'explore';
+ let h=location.hash.slice(1)||'welcome';
  if(h.startsWith('tool-')){const id=h.slice(5);if(!cur||cur.id!==id){cur=T.find(t=>t.id===id);si=0;if(cur)S.ans[id]=S.ans[id]||{}}if(!cur)h='explore'}
  let hid=null;if(h.startsWith('handout-')){hid=h.slice(8);if(!H[hid])h='explore'}
  let gid=null;if(h.startsWith('group-')){gid=h.slice(6);if(!GROUPS.find(g=>g.id===gid))h='explore'}
@@ -2209,7 +2229,9 @@ $('#tsz').onclick=()=>{S.zoom=((S.zoom||0)+1)%ZOOMS.length;save();applyZoom();to
 function showOnb(){const o=$('#onb');$('#onbF').innerHTML=FOCUS.map(f=>`<button class="chip" data-of="${f[0]}" aria-pressed="${S.focus.includes(f[0])}">${f[0]}</button>`).join('');o.hidden=false;
  o.querySelectorAll('[data-of]').forEach(b=>b.onclick=()=>{const f=b.dataset.of;S.focus=S.focus.includes(f)?S.focus.filter(x=>x!==f):[...S.focus,f].slice(-2);o.querySelectorAll('[data-of]').forEach(x=>x.setAttribute('aria-pressed',S.focus.includes(x.dataset.of)))});
  const done=()=>{S.onboarded=1;save();o.hidden=true};$('#onbGo').onclick=()=>{done();location.hash='explore';route()};$('#onbAbout').onclick=done;setTimeout(()=>$('#onbGo').focus(),50)}
-if(!S.onboarded)showOnb();
+if(!S.onboarded&&location.hash&&location.hash!=='#welcome')showOnb();
+$('#wGo').onclick=()=>{if(!S.onboarded)showOnb();else location.hash='explore'};
+{const hasPlan=(S.fav||[]).length||Object.keys(S.cards||{}).length;if(S.onboarded){$('#wGo').textContent=hasPlan?'Explore tools':'Start';$('.wsub').textContent='Welcome back to'}if(hasPlan)$('#wPlan').hidden=false}
 const backupText=()=>JSON.stringify({app:'MindTools',version:1,saved:new Date().toISOString(),data:S});
 $('#bkCopy').onclick=()=>{try{navigator.clipboard.writeText(backupText()).then(()=>toast('Backup copied. Paste it somewhere safe, like an email to yourself.'),()=>toast('Copy is not available here. Try "Save backup file."'))}catch(e){toast('Copy is not available here. Try "Save backup file."')}};
 $('#bkFile').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backupText()],{type:'application/json'}));a.download='mindtools-backup-'+dk(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();toast('Your backup file should be downloading. If nothing happens, use "Copy backup" instead.')}catch(e){toast('Saving files is not available here. Try "Copy backup."')}};
