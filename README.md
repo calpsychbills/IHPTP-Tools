@@ -8,7 +8,7 @@ Content is adapted into plain language from the IHPTP Brief Health Psychology Tr
 
 ## What's inside
 
-12 interactive worksheets, each with a clinical diagram and a printable handout that fills in with the patient's answers:
+16 interactive worksheets, each with a clinical diagram and a printable handout that fills in with the patient's answers:
 
 | Tool | Topic | Tool | Topic |
 |---|---|---|---|
@@ -18,15 +18,19 @@ Content is adapted into plain language from the IHPTP Brief Health Psychology Tr
 | Thinking Traps | Thinking | My Craving Plan (4 Ds) | Habits |
 | Reverse the Cycle of Depression | Mood | My SMART Goal | Goals |
 | Reverse the Cycle of Anxiety | Mood | Values Compass | Goals |
+| Muscle Relaxation | Stress | Pain Pacing | Pain |
+| Self-Compassion | Mood | Blood Pressure and Stress | Health |
 
 Every worksheet follows the same five steps: **Learn → Notice → Reflect → Try → Make it mine**.
+
+Tools are organized into **8 groups** that follow the IHPTP toolkit sections: Stress and Relaxation; Mood and Anxiety; Thoughts and Feelings; Mindfulness and Self-Compassion; Pain and Headaches; Sleep; Health and Habits; Goals and Relationships.
 
 Other features:
 - **First-open screen** explaining what MindTools is and is not (not a crisis service; adults 18+)
 - **Safety prompts:** if a patient types words suggesting thoughts of suicide or self-harm, a caring message with 988 and 911 appears (checked on the device only)
 - **Practice now:** jump straight to the exercise in any tool already completed
 - **My plan:** focus areas, favorites, saved cards, today's list, and **My data** (backup, restore, erase)
-- **My week:** calendar with in-app reminders
+- **My week:** add tools from the calendar itself (any day, any time of day, every day), tap a planned tool to start it, mark it done, or change it; a day-by-day list on phones; in-app reminders
 - **Help now:** 911, 988, Crisis Text Line, and one-tap calming tools
 - **Accessibility:** read-aloud, text-size button, large tap targets, light and dark mode
 - **Works offline**, **installs as an icon**, and uses no outside services (fonts and icons are included)
