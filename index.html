@@ -526,6 +526,13 @@ body.onwelcome .welc{min-height:100vh;min-height:100dvh}
 .whelp{margin-top:28px;color:#9a3219;font-weight:700;font-size:16px}
 .wbtns{justify-content:center}.wgo{min-width:160px;font-size:19px;padding:14px 28px}
 </style>
+
+<style>
+.gcard{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 10%,#fff) 0%,color-mix(in srgb,var(--c) 3%,#fff) 70%);border-color:color-mix(in srgb,var(--c) 28%,var(--line));box-shadow:inset 5px 0 0 var(--c)}
+.gcard .gi{background:color-mix(in srgb,var(--c) 15%,#fff)!important;color:var(--c)!important}
+.gcard h3{color:color-mix(in srgb,var(--c) 70%,#1b2430)}
+.gcard .gn{color:color-mix(in srgb,var(--c) 80%,#1b2430)!important}
+</style>
 <section class="view" id="v-tool">
  <div class="ws-top"><button class="btn ghost" id="backAll">All tools</button><span class="muted small" id="wsMeta"></span></div>
  <h2 id="wsTitle" style="margin-top:14px"></h2>
@@ -2054,12 +2061,12 @@ withCards('plate',[PCARD('#2f7d5b','salad','Half the plate',[['','Vegetables and
 const GROUPS=[
  {id:'stress',name:'Stress and Relaxation',icon:'wind',color:'#c94a2b',desc:'Calm your body and handle stress.',src:'Skills for Improving Health and Reducing Stress',tools:['stress','breath','relax','window','fff','resilience'],soon:[]},
  {id:'mood',name:'Mood and Anxiety',icon:'sun',color:'#6a4c9c',desc:'Lift low mood and face worry, one step at a time.',src:'Depression and Anxiety Skills',tools:['cycle','anxiety','panic'],soon:[]},
- {id:'thoughts',name:'Thoughts and Feelings',icon:'message-circle',color:'#1d3f66',desc:'Spot thinking traps and work with strong emotions.',src:'CBT Skills; Emotions, Emotion Skills and Grief; DBT Skills',tools:['think','beliefs','wisemind','emotion','grief','accepts','chain'],soon:['Turn the Mind: Willingness']},
- {id:'mindful',name:'Mindfulness and Self-Compassion',icon:'heart-handshake',color:'#8a3f6a',desc:'Be present, be kind to yourself, and live your values.',src:'ACT and Mindfulness',tools:['ground','compassion','values','defuse','attitudes','persist'],soon:[]},
+ {id:'thoughts',name:'Thoughts and Feelings',icon:'message-circle',color:'#1d6e8a',desc:'Spot thinking traps and work with strong emotions.',src:'CBT Skills; Emotions, Emotion Skills and Grief; DBT Skills',tools:['think','beliefs','wisemind','emotion','grief','accepts','chain'],soon:['Turn the Mind: Willingness']},
+ {id:'mindful',name:'Mindfulness and Self-Compassion',icon:'heart-handshake',color:'#a77a0c',desc:'Be present, be kind to yourself, and live your values.',src:'ACT and Mindfulness',tools:['ground','compassion','values','defuse','attitudes','persist'],soon:[]},
  {id:'pain',name:'Pain and Headaches',icon:'fence',color:'#a3324f',desc:'Turn down the pain and do more of what matters.',src:'Chronic Pain, Migraines and Headaches',tools:['gate','pacing','headache','painthoughts'],soon:[]},
  {id:'sleep',name:'Sleep',icon:'moon',color:'#2f4c86',desc:'Break the insomnia cycle and rest better.',src:'Sleep and Insomnia',tools:['sleep','sleepworks','sleepparts','sleepthoughts','bodyclock'],soon:[]},
  {id:'health',name:'Health and Habits',icon:'heart-pulse',color:'#2f7d5b',desc:'Blood pressure, cravings, smoking and healthy eating.',src:'Addressing Hypertension; Smoking Cessation, Cravings and Diet; Diabetes Management',tools:['bp','diabetes','plate','meds','craving','quit'],soon:[]},
- {id:'goals',name:'Goals and Relationships',icon:'flag',color:'#1d6e8a',desc:'Set goals, solve problems and connect with others.',src:'Goal Setting and Problem Solving; Improved Communication and Relationships',tools:['goal','problem','assert','givefast','horsemen','lovemap'],soon:[]}];
+ {id:'goals',name:'Goals and Relationships',icon:'flag',color:'#b5651d',desc:'Set goals, solve problems and connect with others.',src:'Goal Setting and Problem Solving; Improved Communication and Relationships',tools:['goal','problem','assert','givefast','horsemen','lovemap'],soon:[]}];
 const groupOf=id=>(GROUPS.find(g=>g.tools.includes(id))||{}).id;
 function renderGroup(gid){const g=GROUPS.find(x=>x.id===gid);if(!g)return;
  $('#ghead').innerHTML=`<div class="ghead" style="--c:${g.color}"><span class="gi">${ic(g.icon,34)}</span><div><h2 style="margin:0 0 4px">${g.name}</h2><p style="margin:0">${g.desc}</p><p class="small muted" style="margin:6px 0 0">From the IHPTP toolkit: ${g.src}</p></div></div>`;
