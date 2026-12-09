@@ -130,6 +130,7 @@ main,main.wrap{padding-block:28px 60px}
   <h1 id="wlh" class="wname">MindTools</h1>
   <p class="wtag">Healthy Minds, Healthy Bodies, Healthy Communities</p>
   <div class="row wbtns"><button class="btn coral wgo" id="wGo">Start</button><a class="btn ghost" href="#plan" id="wPlan" hidden>My plan</a></div>
+  <a class="whelp" href="#help-now">Need help now?</a>
  </div>
 </section>
 <section class="view" id="v-explore">
@@ -519,6 +520,10 @@ body.zopen{overflow:hidden}
 .wsub{margin:0;font-size:20px;color:var(--mute)}
 .wname{font-family:Lexend,sans-serif;font-size:clamp(40px,9vw,64px);margin:2px 0 8px;color:#1d3f66;letter-spacing:-.01em}
 .wtag{margin:0 0 26px;color:var(--mute);font-size:17px}
+body.onwelcome header.top{display:none}
+body.onwelcome main.wrap{padding-block:0}
+body.onwelcome .welc{min-height:100vh;min-height:100dvh}
+.whelp{margin-top:28px;color:#9a3219;font-weight:700;font-size:16px}
 .wbtns{justify-content:center}.wgo{min-width:160px;font-size:19px;padding:14px 28px}
 </style>
 <section class="view" id="v-tool">
@@ -2180,7 +2185,7 @@ function route(){
  let gid=null;if(h.startsWith('group-')){gid=h.slice(6);if(!GROUPS.find(g=>g.id===gid))h='explore'}
  const v=h.startsWith('tool-')?'tool':h.startsWith('handout-')?'handout':h.startsWith('group-')?'group':h;
  $('#sheet').hidden=true;$('#calForm').hidden=true;
- document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+ document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.body.classList.toggle('onwelcome',v==='welcome');
  if(!document.querySelector('.view.on')){$('#v-explore').classList.add('on')}
  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v)||a.removeAttribute('aria-current'));
  document.querySelectorAll('#nav a').forEach(a=>(a.dataset.v===v||(v==='group'&&a.dataset.v==='explore'))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
