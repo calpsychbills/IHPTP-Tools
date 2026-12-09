@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MindTools</title>
+<meta name="claude:search" content="MindTools is a patient-facing skills app for integrated behavioral health in primary care. People explore interactive worksheets on stress, breathing, thinking traps, pain, grounding and goal setting, each moving through learn, notice, reflect, try and make-it-mine steps. They save personal cards, favorite tools and schedule practice on a weekly calendar with in-app reminders. Each tool has a clinical diagram and a printable patient handout that fills in with the person's answers. Navy and coral, styled like professional clinic handouts.">
+<meta name="theme-color" content="#163d68">
+<meta name="description" content="MindTools: interactive health psychology skills and worksheets. Healthy Minds, Healthy Bodies, Healthy Communities.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MindTools">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, calm, plain words; a coach, never a test.
+   IDEA: a pocket deck of therapy cards from the clinic, turned into cards you can work in.
+   PICTURE: each worksheet's working tool (gate, breathing square, trap cards) is the picture.
+   COLOUR and TYPE: clinic blue dominant, soft sky support, coral accent; Atkinson Hyperlegible for reading, Lexend titles.
+   LAYOUT: one calm column up to 920px; blue header band; tabs wrap on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1620);--ink:light-dark(#14202e,#e6edf5);--mute:light-dark(#51606f,#a3b3c4);--blue:light-dark(#1d4f86,#86b8ee);--blueD:light-dark(#163d68,#0b2742);--sky:light-dark(#e7f0fb,#15263a);--card:light-dark(#f5f8fc,#132131);--line:light-dark(#d3dce6,#2a3b4f);--coral:light-dark(#c94a2b,#ff8f6f);--coralBg:light-dark(#fdece7,#3a1d16);--ok:light-dark(#1d6e8a,#79c9e4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;font-weight:600;line-height:1.15;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(26px,4vw,34px)}h3{font-size:20px}
+.wrap{max-width:920px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.btn{min-height:46px;padding:10px 18px;border-radius:12px;border:2px solid var(--blue);background:var(--blue);color:var(--bg);font-weight:700}
+.btn.ghost{background:transparent;color:var(--blue)}
+.btn.coral{background:var(--coral);border-color:var(--coral);color:#fff}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg);font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.muted{color:var(--mute)}.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blueD);color:#fff}
+.top .wrap{padding-block:18px 0}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{flex:none}
+.brand b{font-family:Lexend,sans-serif;font-size:26px;font-weight:600}
+.brand span{display:block;font-size:15px;opacity:.85}
+nav{display:flex;flex-wrap:wrap;gap:4px;margin-top:14px}
+nav a{color:#fff;text-decoration:none;font-weight:700;padding:12px 16px;border-radius:12px 12px 0 0;min-height:46px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+nav a.help{margin-inline-start:auto;background:var(--coral);border-radius:12px;margin-bottom:6px;padding:10px 16px}
+.remind{display:none;background:var(--coralBg);border-bottom:2px solid var(--coral)}
+.remind.on{display:block}
+.remind .wrap{padding-block:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+</style>
+<header class="top">
+ <div class="wrap">
+  <div class="brand">
+   <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#fff" opacity=".14"/><circle cx="22" cy="22" r="13" stroke="#fff" stroke-width="3.2" fill="none"/><path d="M6 23h9l3-7 5 13 3-6h12" stroke="#ff9a7c" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   <div><b>MindTools</b><span>Healthy Minds, Healthy Bodies, Healthy Communities</span></div>
+  </div>
+  <nav id="nav">
+   <a href="#explore" data-v="explore">Explore tools</a>
+   <a href="#plan" data-v="plan">My plan</a>
+   <a href="#calendar" data-v="calendar">My week</a>
+   <a href="#help-now" data-v="help-now" class="help">Help now</a>
+  </nav>
+ </div>
+</header>
+<div class="remind" id="remind" role="status"><div class="wrap"><span id="remindTxt"></span><span class="row"><button class="btn coral" id="remindGo">Start now</button><button class="btn ghost" id="remindLater">Later</button></span></div></div>
+
+<style>
+main{padding-block:28px 60px}
+.view{display:none}.view.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:18px}
+.tool{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;overflow:hidden;transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column;gap:8px;position:relative}
+.tool h3{margin:0}.tool:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(20,32,46,.12)}
+.tool .cv{margin:-18px -18px 4px;border-radius:16px 16px 0 0;overflow:hidden}
+.cv2{height:150px;position:relative;display:grid;place-items:center;overflow:hidden;background:color-mix(in srgb,var(--c) 9%,#fff);border-bottom:1px solid var(--line)}
+.cvbg{position:absolute;inset:-10px -40px -10px auto;width:78%;opacity:.16;pointer-events:none}.cvbg svg{width:100%;height:100%}
+.cvi{position:relative;width:78px;height:78px;border-radius:50%;background:#fff;color:var(--c);display:grid;place-items:center;box-shadow:0 6px 18px rgba(20,32,46,.14);margin-inline-end:30%}
+.cvl{position:absolute;left:14px;bottom:10px;font-size:12.5px;font-weight:700;color:#3d4a58;display:flex;gap:5px;align-items:center;background:rgba(255,255,255,.85);padding:3px 9px;border-radius:999px}
+.tool .go{margin-top:auto}.tool .go .btn{flex:1 1 auto;display:inline-flex;gap:6px;align-items:center;justify-content:center}
+.btn.sm{min-height:44px;padding:6px 12px;font-size:15px;display:inline-flex;gap:6px;align-items:center}
+.key{margin:12px 0 0;padding:12px 14px;background:var(--sky);border-left:4px solid var(--blue);border-radius:0 10px 10px 0}
+.fig.dg{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;width:max-content}
+.tag.Stress{background:#fbe3da;color:#a63a1f}.tag.Thinking{background:#e3ecf8;color:#1d4f86}.tag.Pain{background:#f9dfe6;color:#9b2c4a}.tag.Mood{background:#ece6f6;color:#5b3f8f}.tag.Pain{background:#f9dfe6;color:#8f2a45}.tag.X{background:#ece6f6;color:#5b3f8f}.tag.Goals{background:#e0f1f4;color:#1d6e8a}
+.hero2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:center;background:var(--blueD);color:#fff;border-radius:20px;padding:clamp(20px,4vw,34px);margin-bottom:18px}
+.hero2 h2{color:#fff}.hero2 p{margin:0;opacity:.9;max-width:52ch}
+.hgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.hgrid button{background:#fff;border:0;border-radius:14px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--c);min-height:84px}
+.hgrid small{color:#1b2430;font-size:12.5px;font-weight:700;line-height:1.2;text-align:center}
+@media(max-width:760px){.hero2{grid-template-columns:1fr}.hgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:420px){.hgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.story{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 8px}
+.story div{background:var(--card);border-radius:14px;padding:12px;font-size:15px;border-top:5px solid var(--blue)}
+.story div:nth-child(2){border-color:var(--coral)}.story div:nth-child(3){border-color:#5d8fc4}.story div:nth-child(4){border-color:#1d6e8a}
+.story b{display:block;font-family:Lexend,sans-serif}
+@media(max-width:700px){.story{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tool .meta{font-size:14px;color:var(--mute);font-weight:700}
+.tool .go{margin-top:auto}
+.heart{position:absolute;top:12px;right:12px;width:46px;height:46px;border-radius:50%;border:0;background:#fff;color:#8a97a5;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:1}
+.heart[aria-pressed=true]{color:var(--coral)}
+.sug{display:inline-block;background:var(--coralBg);color:var(--coral);font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;width:max-content}
+.soon{margin-top:34px;padding:18px;border:2px dashed var(--line);border-radius:18px}
+.soon .row span{background:var(--sky);padding:6px 12px;border-radius:999px;font-size:15px}
+</style>
+<main class="wrap">
+<section class="view" id="v-explore">
+ <div class="hero2"><div><h2>Skills for your body and mind</h2><p>Short, practical tools from the IHPTP clinical toolkit. Each one has a worksheet you do here, and a handout you can print or share with your care team.</p></div><div class="hgrid" id="hgrid"></div></div>
+ <p class="muted">Pick anything that looks helpful. Each tool takes a few minutes. You can stop any time.</p>
+ <div class="story"><div><b>Learn</b>Why it happens</div><div><b>Notice</b>How it shows up in you</div><div><b>Try</b>A skill, right now</div><div><b>Make it mine</b>Save it and plan it</div></div>
+ <div class="row" id="filters" role="group" aria-label="Filter tools"></div>
+ <div class="grid" id="toolGrid"></div>
+ <div class="soon">
+  <h3>More tools from the clinic toolkit, coming next</h3>
+  <div class="row" id="soon"></div>
+ </div>
+</section>
+
+<style>
+.panel{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px;margin-top:18px}
+.today li{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.today ul{list-style:none;margin:0;padding:0}
+.done-b{width:46px;height:46px;border-radius:50%;border:2px solid var(--blue);background:transparent;color:var(--blue);font-weight:700}
+.done-b[aria-pressed=true]{background:var(--blue);color:var(--bg)}
+.pcard{background:var(--bg);border:2px solid var(--blue);border-radius:18px;position:relative;overflow:hidden;box-shadow:0 10px 24px rgba(20,32,46,.12)}
+.pcard h4{font-family:Lexend,sans-serif;margin:0;font-size:19px;color:#fff;background:var(--blue);padding:14px 16px 14px 70px;position:relative;min-height:58px;display:flex;align-items:center}
+.pcard h4 .mi{position:absolute;left:12px;top:9px;width:42px;height:42px;border-radius:12px;background:#fff;color:#1d3f66;display:grid;place-items:center}
+.pcard .pb{padding:4px 16px 16px}
+.pcard dl{margin:0}.pcard dt{font-weight:700;font-size:14px;color:var(--mute);margin-top:8px}.pcard dd{margin:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.why{width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+</style>
+<section class="view" id="v-plan">
+ <h2>My plan</h2>
+ <p class="muted">This is yours. Change it any time.</p>
+ <div class="panel">
+  <h3>What do I want help with?</h3>
+  <p class="small muted">Pick 1 or 2. We'll point you to tools that fit.</p>
+  <div class="row" id="focus"></div>
+  <h3 style="margin-top:18px">Why does this matter to me?</h3>
+  <input class="why" id="why" placeholder="For example: to play with my grandkids">
+ </div>
+ <div class="panel today"><h3>Today</h3><div id="today"></div></div>
+ <div class="panel"><h3>My favorite tools</h3><div id="favs"></div></div>
+ <div class="panel"><h3>My cards</h3><p class="small muted">Cards you made in the worksheets. Share them with your care team at your next visit.</p><div class="cards" id="mycards"></div></div>
+</section>
+
+<style>
+.wk{width:100%;border-collapse:separate;border-spacing:4px;table-layout:fixed}
+.wk th{font-size:14px;color:var(--mute);padding:6px 2px}
+.wk th.now{color:var(--coral)}
+.wk td{background:var(--card);border-radius:10px;vertical-align:top;padding:4px;height:64px}
+.wk td.now{outline:2px solid var(--coral)}
+.wk .slot{font-weight:700;font-size:14px;text-align:start;background:none;width:84px}
+.ev{display:block;width:100%;text-align:start;border:0;border-radius:8px;background:var(--sky);color:var(--blue);font-weight:700;font-size:13px;padding:5px 6px;margin-bottom:3px;min-height:32px;overflow-wrap:anywhere}
+.ev.d{background:var(--blue);color:var(--bg)}
+.sched li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sched ul{list-style:none;margin:0;padding:0}
+@media(max-width:600px){.wk .slot{width:58px;font-size:12px}.wk th{font-size:12px}.ev{font-size:11px;padding:3px}}
+</style>
+<section class="view" id="v-calendar">
+ <h2>My week</h2>
+ <p class="muted">Tap a tool to start it. Add tools to your week from the last step of any worksheet.</p>
+ <div class="scroll"><table class="wk" id="week"></table></div>
+ <div class="panel sched"><h3>My schedule</h3><div id="schedList"></div>
+ <p class="small muted">Reminders show at the top of this page while it's open. A phone app version would also send notifications.</p></div>
+</section>
+
+<style>
+.crisis{background:var(--coralBg);border:2px solid var(--coral);border-radius:18px;padding:20px}
+.crisis a{color:var(--coral);font-weight:700}
+.big{font-size:22px;font-weight:700;font-family:Lexend,sans-serif}
+.lines{display:grid;gap:14px;margin-top:10px}
+</style>
+<section class="view" id="v-help-now">
+ <h2>Help now</h2>
+ <div class="crisis">
+  <div class="lines">
+   <div><div class="big">In danger right now? Call <a href="tel:911">911</a></div></div>
+   <div><div class="big">Thinking about hurting yourself? Call or text <a href="tel:988">988</a></div><span class="small">988 Suicide &amp; Crisis Lifeline, 24/7, free</span></div>
+   <div><div class="big">Rather text? Text HOME to 741741</div><span class="small">Crisis Text Line</span></div>
+  </div>
+ </div>
+ <div class="panel"><h3>Calm down fast</h3><div class="row"><button class="btn" data-open="breath">Square breathing, 2 min</button><button class="btn" data-open="ground">Grounding 5-4-3-2-1</button></div></div>
+ <div class="panel"><h3>My saved plans</h3><div class="cards" id="helpCards"></div></div>
+</section>
+
+<style>
+.ws-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:18px 0 24px;position:relative}
+.steps::before{content:'';position:absolute;left:10%;right:10%;top:13px;height:4px;background:var(--line);border-radius:2px}
+.steps span{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mute);text-align:center;line-height:1.2}
+.steps i{width:30px;height:30px;border-radius:50%;background:var(--bg);border:4px solid var(--line);display:block}
+.steps span.past{color:var(--blue)}.steps span.past i{background:var(--blue);border-color:var(--blue)}
+.steps span.on{color:var(--ink)}.steps span.on i{background:var(--coral);border-color:var(--coral);box-shadow:0 0 0 6px var(--coralBg)}
+.stage{background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:0 8px 30px rgba(20,32,46,.06);padding:clamp(18px,3vw,30px);min-height:320px}
+.qh{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.say{flex:none;width:46px;height:46px;border-radius:50%;border:2px solid var(--blue);background:var(--bg);color:var(--blue);display:grid;place-items:center}
+.learn{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:center}
+.learn p{margin:0 0 .7em;max-width:60ch}
+@media(max-width:700px){.learn{grid-template-columns:1fr}}
+.sl{margin:18px 0}
+.sl input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+.sl .val{font-family:Lexend,sans-serif;font-size:44px;color:var(--blue);line-height:1}
+.sl .ends{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);font-weight:700}
+.grp{margin:14px 0}.grp b{display:block;margin-bottom:6px}
+textarea{width:100%;min-height:80px;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);resize:vertical}
+.ex{margin:8px 0 18px}.ex .chip{font-weight:400;border-style:dashed;min-height:40px}
+.navb{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.delta{margin-top:10px;font-weight:700;color:var(--ok)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .3s}
+.toast.on{opacity:1}
+.fig svg{width:100%;height:auto;display:block}.fig.art svg{border-radius:18px}
+.traps{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.trap{flex:0 0 min(300px,82%);scroll-snap-align:start;background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.trap.me{border-color:var(--coral)}
+.trap .eg{font-style:italic;color:var(--mute)}
+.out{background:var(--bg);border:2px solid var(--blue);border-radius:14px;padding:14px;font-size:20px;font-weight:700;color:var(--blue);min-height:56px}
+.txt{width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+.gr{display:grid;gap:12px}
+.gr .r{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center}
+@media(max-width:600px){.gr .r{grid-template-columns:1fr}}
+.dot{width:40px;height:40px;border-radius:50%;border:2px solid var(--blue);background:var(--bg)}
+.dot.f{background:var(--blue)}
+.cyc svg{width:100%;max-width:440px;margin:0 auto;display:block}
+.spin{transform-box:view-box;transform-origin:180px 165px;animation:spin 18s linear infinite}
+.spin.ccw{animation-direction:reverse;animation-duration:12s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cyc .nd rect{transition:fill .6s,stroke .6s}
+.nodes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:600px){.nodes{grid-template-columns:1fr}}
+.belly{width:120px;height:120px;border-radius:50%;background:var(--sky);border:3px solid var(--blue);margin:16px auto;transform:scale(1)}
+</style>
+<section class="view" id="v-tool">
+ <div class="ws-top"><button class="btn ghost" id="backAll">All tools</button><span class="muted small" id="wsMeta"></span></div>
+ <h2 id="wsTitle" style="margin-top:14px"></h2>
+ <div class="steps" id="steps"></div>
+ <div class="stage" id="stage"></div>
+ <div class="navb"><button class="btn ghost" id="prev">Back</button><button class="btn" id="next">Next</button></div>
+</section>
+
+<style>
+.paper{max-width:900px;margin:14px auto 0;background:#fff;color:#1b2430;box-shadow:0 1px 2px rgba(20,30,45,.08),0 18px 40px rgba(20,30,45,.10);border-radius:6px;padding:clamp(20px,5vw,52px) clamp(16px,5.5vw,58px);color-scheme:light}
+.paper .mast{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;border-bottom:3px solid #1d3f66;padding-bottom:10px;font-size:13.5px;color:#556373;font-weight:700}
+.paper .brand{display:flex;align-items:center;gap:8px;color:#1d3f66;font-family:Lexend,sans-serif;font-weight:600;font-size:15px}
+.paper .bl{width:26px;height:26px;border-radius:8px;background:#1d3f66;color:#ff9a7c;display:grid;place-items:center}
+.paper .ht{font-size:clamp(32px,5vw,44px);color:#1d3f66;margin:22px 0 0}
+.paper .dek{font-size:19px;color:#556373;margin:8px 0 0;max-width:62ch}
+.hs{margin-top:32px;break-inside:avoid}
+.hs>h2{font-size:21px;color:#1d3f66;display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:1px solid #d7dee6;margin-bottom:16px}
+.hs>h2 .n{flex:none;width:28px;height:28px;border-radius:50%;background:#1d3f66;color:#fff;font-size:14px;display:grid;place-items:center}
+.how{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:26px;align-items:start}
+.hfig svg{width:100%;height:auto;display:block}
+.hsteps{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.hsteps li{display:grid;grid-template-columns:30px 1fr;gap:12px}
+.badge{width:30px;height:30px;border-radius:50%;background:#c94a2b;color:#fff;font-family:Lexend,sans-serif;font-weight:600;display:grid;place-items:center;font-size:15px}
+.hsteps b{display:block;font-family:Lexend,sans-serif;font-weight:500;font-size:17px;color:#1d3f66}
+.paper .key{background:#e8eef6;border-color:#1d3f66;font-size:15.5px}
+.oc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:18px}
+.col{border:1px solid #d7dee6;border-radius:10px;overflow:hidden}
+.col h3{font-size:17px;padding:11px 16px;display:flex;align-items:center;gap:8px;margin:0}
+.col.o h3{background:#fbebe6;color:#9a3219}.col.c h3{background:#e8eef6;color:#1d3f66}
+.col h3 small{font-family:"Atkinson Hyperlegible",sans-serif;font-weight:400;font-size:14px;color:#556373;margin-inline-start:auto}
+.col ul{list-style:none;margin:0;padding:6px 16px 10px}
+.col li{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid #edf1f5;align-items:start}
+.col li:last-child{border-bottom:0}.col li b{display:block}.col li span:not(.ib){font-size:14.5px;color:#556373;line-height:1.4;display:block}
+.ib{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.col.o .ib{background:#fbebe6;color:#c94a2b}.col.c .ib{background:#e8eef6;color:#1d3f66}
+.try{background:#1d3f66;color:#fff;border-radius:12px;padding:20px 22px}
+.try h3{font-size:19px;display:flex;align-items:center;gap:10px;margin:0}
+.try ol{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:t}
+.try li{background:rgba(255,255,255,.09);border-radius:10px;padding:12px 14px;font-size:15.5px;counter-increment:t}
+.try li::before{content:counter(t);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#ff9a7c;color:#1d3f66;font-weight:700;margin-bottom:6px}
+.try li b{display:block}
+.plan{display:grid;gap:12px}
+.pl span{font-weight:700;display:block}
+.pl .ln{border-bottom:1.5px solid #9fb0c2;min-height:34px;padding:6px 2px;color:#1d3f66;font-family:Lexend,sans-serif}
+.paper .note{display:grid;grid-template-columns:24px 1fr;gap:10px;margin-top:24px;padding:14px 16px;border:1px solid #d7dee6;border-radius:10px;font-size:15px;color:#556373}
+.paper .note svg{color:#1d3f66;margin-top:2px}
+.hf{margin-top:28px;padding-top:12px;border-top:1px solid #d7dee6;font-size:13px;color:#556373;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:700px){.how{grid-template-columns:1fr}.try ol{grid-template-columns:1fr}}
+@media print{.top,.remind,.ws-top,#v-handout>p,.foot,.toast{display:none!important}main{padding:0}body{background:#fff}.paper{box-shadow:none;margin:0;max-width:none;padding:0}.try,.badge,.hs>h2 .n,.col h3,.ib,.paper .bl{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+<section class="view" id="v-handout"><div class="ws-top"><button class="btn ghost" id="hBack">Back</button><button class="btn" id="hPrint">Print or save as PDF</button></div><p class="small muted">Your answers from the worksheet are filled in. Blank lines can be filled in by hand.</p><article class="paper" id="paper"></article></section>
+<p class="small muted foot" style="margin-top:40px"><span id="install"></span>Prototype. Worksheets adapted in plain language from the IHPTP Brief Health Psychology Treatment Tools. Your answers stay in this browser only. This is not a substitute for care from your team.</p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const KEY='mindtools.v1';
+let S={fav:[],cards:{},sched:[],done:{},ans:{},focus:[],why:''};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.9;speechSynthesis.speak(u)}catch(e){toast('Read-aloud is not available here')}};
+const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dIdx=d=>(d.getDay()+6)%7;
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const SLOTS=['Morning','Midday','Evening','Bedtime'];
+const slotNow=()=>{const h=new Date().getHours();return h<11?0:h<15?1:h<20?2:3};
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+const SPK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const HEART='<svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.2 5.3 3.1 1.7-1.9 3.1-3.1 5.3-3.1 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="currentColor"/></svg>';
+const IC={
+stress:'<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="15" cy="15" r="12"/><path d="M15 3v24M3 15h24"/><circle cx="15" cy="15" r="4.5" fill="currentColor"/></svg>',
+breath:'<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="5" width="20" height="20" rx="2"/><circle cx="5" cy="15" r="3.2" fill="currentColor"/></svg>',
+think:'<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 19a8 7 0 1 1 6 3l-5 4 1-5"/><path d="M11 13h9M11 17h6"/></svg>',
+gate:'<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 4v23M24 4v23M6 9h18M6 21h18"/><path d="M10 9l10 12" /></svg>',
+ground:'<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="15" cy="12" r="7"/><circle cx="15" cy="12" r="2.5" fill="currentColor"/><path d="M5 26h20"/></svg>',
+goal:'<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M8 27V4"/><path d="M8 5h15l-4 5 4 5H8" fill="currentColor" fill-opacity=".25"/></svg>'};
+const STAGES=['Learn','Notice','Reflect','Try','Make it mine'];
+
+/* ---------- worksheet figures and custom steps ---------- */
+const stressFig=()=>`<svg viewBox="0 0 300 300" role="img" aria-label="Stress in the center, touching body, mind, feelings and actions">
+<g font-family="Lexend,sans-serif" font-weight="600" font-size="20" text-anchor="middle">
+<path d="M150 150V20A130 130 0 0 0 20 150z" fill="#cfe0f4"/><path d="M150 150V20a130 130 0 0 1 130 130z" fill="#b8d1ee"/>
+<path d="M150 150H20a130 130 0 0 0 130 130z" fill="#f6d2c6"/><path d="M150 150h130a130 130 0 0 1-130 130z" fill="#e9b7a7"/>
+<text x="88" y="98" fill="#163d68">Body</text><text x="212" y="98" fill="#163d68">Mind</text>
+<text x="88" y="216" fill="#7a2a16">Feelings</text><text x="212" y="216" fill="#7a2a16">Actions</text>
+<circle cx="150" cy="150" r="44" fill="#1d4f86"/><text x="150" y="157" fill="#fff">Stress</text></g></svg>`;
+
+const mapFig=()=>`<svg viewBox="0 0 300 250" role="img" aria-label="Something happens, then a thought, a feeling, and an action, which loop back">
+<g font-family="Atkinson Hyperlegible,sans-serif" font-size="16" font-weight="700" text-anchor="middle">
+<rect x="90" y="8" width="120" height="44" rx="12" fill="#1d4f86"/><text x="150" y="36" fill="#fff">Something happens</text>
+<rect x="10" y="104" width="110" height="44" rx="12" fill="#cfe0f4"/><text x="65" y="132" fill="#163d68">Thought</text>
+<rect x="180" y="104" width="110" height="44" rx="12" fill="#f6d2c6"/><text x="235" y="132" fill="#7a2a16">Feeling</text>
+<rect x="95" y="196" width="110" height="44" rx="12" fill="#e9b7a7"/><text x="150" y="224" fill="#7a2a16">Action</text></g>
+<g stroke="#8aa1b8" stroke-width="3" fill="none" stroke-linecap="round"><path d="M120 54L80 100M122 126h54M232 150l-60 46M96 218C40 210 30 180 50 152"/></g></svg>`;
+
+function bellyTry(el){
+ el.innerHTML=`<h3>Try it: 3 slow belly breaths</h3><p>Put a hand on your belly. Breathe in as the circle grows. Breathe out slowly as it shrinks.</p><div class="belly" id="belly"></div><p class="big" style="text-align:center" id="bLab">Ready</p><div class="row" style="justify-content:center"><button class="btn" id="bGo">Start</button></div>`;
+ let n=0,tm;const b=el.querySelector('#belly'),lab=el.querySelector('#bLab');
+ const step=()=>{if(n>=3){lab.textContent='Nice work. Notice how you feel.';return}
+  b.style.transition='transform 4s ease-in-out';b.style.transform='scale(1.45)';lab.textContent='Breathe in…';
+  tm=setTimeout(()=>{b.style.transition='transform 6s ease-in-out';b.style.transform='scale(1)';lab.textContent='Breathe out slowly…';tm=setTimeout(()=>{n++;step()},6000)},4000)};
+ el.querySelector('#bGo').onclick=()=>{clearTimeout(tm);n=0;step()};
+}
+
+function squareTry(el,A){
+ A.count=A.count||4;
+ el.innerHTML=`<h3>Square breathing</h3><p>Follow the dot. In, hold, out, hold. If 4 seconds is too long, start with 2 or 3.</p>
+ <div class="row" role="group" aria-label="Seconds per side">${[2,3,4].map(c=>`<button class="chip" data-c="${c}" aria-pressed="${A.count==c}">${c} seconds</button>`).join('')}</div>
+ <div style="max-width:300px;margin:16px auto"><svg viewBox="0 0 240 240" id="sq" role="img" aria-label="Breathing square"><rect x="30" y="30" width="180" height="180" rx="8" fill="none" stroke="#8aa1b8" stroke-width="6"/>
+ <text x="120" y="20" text-anchor="middle" font-size="14" fill="currentColor">Hold</text><text x="120" y="232" text-anchor="middle" font-size="14" fill="currentColor">Hold</text>
+ <text x="12" y="124" font-size="14" fill="currentColor" transform="rotate(-90 12 124)" text-anchor="middle">In</text><text x="230" y="124" font-size="14" fill="currentColor" transform="rotate(90 230 124)" text-anchor="middle">Out</text>
+ <text id="sqT" x="120" y="118" text-anchor="middle" font-family="Lexend,sans-serif" font-size="24" fill="#c94a2b">Ready</text><text id="sqN" x="120" y="150" text-anchor="middle" font-family="Lexend,sans-serif" font-size="30" fill="currentColor"></text>
+ <circle id="sqD" cx="30" cy="210" r="13" fill="#c94a2b"/></svg></div>
+ <div class="row" style="justify-content:center"><button class="btn" id="sqGo">Start 4 rounds</button></div>`;
+ el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{A.count=+b.dataset.c;save();el.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+ const D=el.querySelector('#sqD'),T=el.querySelector('#sqT'),N=el.querySelector('#sqN');let raf,t0;
+ const P=[['Breathe in',(f)=>[30,210-180*f]],['Hold',(f)=>[30+180*f,30]],['Breathe out',(f)=>[210,30+180*f]],['Hold',(f)=>[210-180*f,210]]];
+ const run=ts=>{if(!t0)t0=ts;const sec=(ts-t0)/1000,c=A.count,side=Math.floor(sec/c),round=Math.floor(side/4);
+  if(round>=4){T.textContent='Done';N.textContent='';D.setAttribute('cx',30);D.setAttribute('cy',210);return}
+  const p=P[side%4],f=(sec%c)/c,[x,y]=p[1](f);D.setAttribute('cx',x);D.setAttribute('cy',y);T.textContent=p[0];N.textContent=Math.floor(sec%c)+1;raf=requestAnimationFrame(run)};
+ el.querySelector('#sqGo').onclick=()=>{cancelAnimationFrame(raf);t0=0;raf=requestAnimationFrame(run)};
+}
+
+const TRAPS=[['Should thinking','"I should be doing more." Shoulds make us feel like we already failed.','Try "could" instead.'],
+['Mind reading','"They think I\'m lazy." Guessing what others think.','Ask, or look for proof.'],
+['Fortune telling','"This will go badly." Guessing the future.','What else could happen?'],
+['Always or never','"I always mess up." One event feels forever.','Is it really always?'],
+['Labeling','"I\'m a failure." A whole person shrunk to one word.','You are more than one word.'],
+['Ignoring the good','"That doesn\'t count." Good things get thrown out.','Write down one good thing.'],
+['Making it bigger','"My chest is tight, something terrible is happening." A small thing feels huge.','What size is it really?'],
+['Feelings as facts','"I feel guilty, so I must be bad." A feeling is not proof.','What is the feeling pointing to?']];
+function trapsTry(el,A){
+ A.traps=A.traps||[];
+ el.innerHTML=`<h3>Which traps does your brain fall into?</h3><p>Swipe through. Tap "That's me" on any that sound familiar.</p>
+ <div class="traps" id="tr">${TRAPS.map((t,i)=>`<div class="trap${A.traps.includes(t[0])?' me':''}"><h3>${t[0]}</h3><div class="eg">${esc(t[1])}</div><div><b>Talk back:</b> ${esc(t[2])}</div><button class="chip" style="margin-top:auto" data-i="${i}" aria-pressed="${A.traps.includes(t[0])}">That's me</button></div>`).join('')}</div>
+ <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn ghost" id="tp" aria-label="Previous card">‹</button><button class="btn ghost" id="tn" aria-label="Next card">›</button></div>`;
+ const box=el.querySelector('#tr');
+ el.querySelector('#tp').onclick=()=>box.scrollBy({left:-box.clientWidth*.8,behavior:'smooth'});
+ el.querySelector('#tn').onclick=()=>box.scrollBy({left:box.clientWidth*.8,behavior:'smooth'});
+ box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const n=TRAPS[b.dataset.i][0],on=!A.traps.includes(n);A.traps=on?[...A.traps,n]:A.traps.filter(x=>x!==n);b.setAttribute('aria-pressed',on);b.closest('.trap').classList.toggle('me',on);save()});
+}
+const couldify=s=>s.replace(/\b(should|must|have to|has to|ought to|need to)\b/gi,'could').replace(/\balways\b/gi,'sometimes').replace(/\bnever\b/gi,'not yet');
+function couldTry(el,A){
+ el.innerHTML=`<h3>Try it: switch "should" to "could"</h3><p>Type a thought that bothers you. Watch what happens when "should" becomes "could."</p>
+ <input class="txt" id="th" value="${esc(A.thought||'I should be doing more')}"><p class="small muted" style="margin:10px 0 4px">New version</p><div class="out" id="ou"></div>
+ <h3 style="margin-top:22px">Check the thought</h3><p class="small muted">0 = not at all, 10 = completely</p>
+ ${[['tTrue','Is it true?'],['tKind','Is it kind?'],['tHelp','Is it helpful?']].map(([k,l])=>`<div class="sl"><div class="qh"><b>${l}</b><span class="val" style="font-size:28px" id="v${k}">${A[k]??5}</span></div><input type="range" min="0" max="10" value="${A[k]??5}" data-k="${k}" aria-label="${l}"></div>`).join('')}
+ <p class="delta" id="tkh"></p>`;
+ const th=el.querySelector('#th'),ou=el.querySelector('#ou'),tk=el.querySelector('#tkh');
+ const up=()=>{A.thought=th.value;A.could=couldify(th.value);ou.textContent=A.could||' ';const lo=['tTrue','tKind','tHelp'].some(k=>(A[k]??5)<7);tk.textContent=lo?'If a thought isn\'t true, kind AND helpful, there is a truer thought. You\'ll write one next.':'This thought passes the test.';save()};
+ th.oninput=up;el.querySelectorAll('[data-k]').forEach(r=>r.oninput=()=>{A[r.dataset.k]=+r.value;el.querySelector('#v'+r.dataset.k).textContent=r.value;up()});up();
+}
+
+const OPEN=['Stress','Poor sleep','Worry about pain','Sitting still too long','Feeling alone','Doing too much on good days','Feeling down'];
+const CLOSE=['Relaxing my body','Good sleep','Gentle movement','Something fun','Time with people','Focusing on something else','Pacing myself'];
+function gateTry(el,A){
+ A.open=A.open||[];A.close=A.close||[];
+ el.innerHTML=`<h3>Build your pain gate</h3><p>Tap what opens your gate and what closes it. Watch the gate change.</p>
+ <div class="learn"><div><div class="grp"><b>Opens my gate (more pain gets through)</b><div class="row">${OPEN.map(o=>`<button class="chip" data-o="${o}" aria-pressed="${A.open.includes(o)}">${o}</button>`).join('')}</div></div>
+ <div class="grp"><b>Closes my gate (less pain gets through)</b><div class="row">${CLOSE.map(o=>`<button class="chip" data-c="${o}" aria-pressed="${A.close.includes(o)}">${o}</button>`).join('')}</div></div></div>
+ <div class="fig" id="gf"></div></div>`;
+ const draw=()=>{const op=Math.max(.08,Math.min(.95,.5+.11*A.open.length-.11*A.close.length)),door=120*(1-op),pass=Math.round(op*5);
+  let arr='';for(let i=0;i<5;i++){const y=50+i*24;arr+=`<path d="M20 ${y}h${i<pass?250:110}" stroke="${i<pass?'#c94a2b':'#e9b7a7'}" stroke-width="5" stroke-linecap="round" ${i<pass?'marker-end="url(#ah)"':''}/>`}
+  el.querySelector('#gf').innerHTML=`<svg viewBox="0 0 320 210" role="img" aria-label="Pain gate ${Math.round(op*100)} percent open"><defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c94a2b"/></marker></defs>
+  <text x="20" y="28" font-size="14" font-weight="700" fill="currentColor">Pain signals</text><text x="300" y="28" text-anchor="end" font-size="14" font-weight="700" fill="currentColor">Brain</text>
+  ${arr}<rect x="138" y="36" width="8" height="128" fill="#1d4f86"/><rect x="174" y="36" width="8" height="128" fill="#1d4f86"/>
+  <rect x="146" y="40" width="28" height="${door.toFixed(0)}" fill="#1d4f86" opacity=".85" style="transition:height .4s"/>
+  <text x="160" y="196" text-anchor="middle" font-family="Lexend,sans-serif" font-size="17" fill="currentColor">Gate ${op>.66?'mostly open':op>.36?'half open':'mostly closed'}</text></svg>`};
+ el.querySelectorAll('[data-o],[data-c]').forEach(b=>b.onclick=()=>{const k=b.dataset.o?'open':'close',v=b.dataset.o||b.dataset.c,on=!A[k].includes(v);A[k]=on?[...A[k],v]:A[k].filter(x=>x!==v);b.setAttribute('aria-pressed',on);save();draw()});
+ draw();
+}
+
+const SENSES=[[5,'things you can see'],[4,'things you can feel'],[3,'things you can hear'],[2,'things you can smell'],[1,'thing you can taste']];
+function groundTry(el,A){
+ A.g=A.g||{};
+ el.innerHTML=`<h3>5-4-3-2-1</h3><p>Look around you. Tap a circle each time you find one. You can type what you found, or just tap.</p><div class="gr">${SENSES.map(([n,l],i)=>`<div class="r"><b>${n} ${l}</b><div><div class="row">${Array.from({length:n},(_,j)=>`<button class="dot${(A.g[i]||0)>j?' f':''}" data-i="${i}" data-j="${j}" aria-label="Found ${j+1} of ${n}"></button>`).join('')}</div><input class="txt" style="margin-top:6px" data-w="${i}" placeholder="Optional: what did you notice?" value="${esc(A['w'+i]||'')}"></div></div>`).join('')}</div><p class="delta" id="gd"></p>`;
+ const sum=()=>{const t=Object.values(A.g).reduce((a,b)=>a+b,0);el.querySelector('#gd').textContent=t>=15?'All 15 found. You are here, right now.':t+' of 15 found'};
+ el.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const i=b.dataset.i,j=+b.dataset.j;A.g[i]=(A.g[i]||0)>j?j:j+1;el.querySelectorAll(`[data-i="${i}"]`).forEach((d,k)=>d.classList.toggle('f',k<A.g[i]));save();sum()});
+ el.querySelectorAll('[data-w]').forEach(x=>x.oninput=()=>{A['w'+x.dataset.w]=x.value;save()});sum();
+}
+
+function smartTry(el,A){
+ const areas=['Move more','Sleep','Stress','Food','Pain','Medicine','People'];
+ el.innerHTML=`<h3>Build your goal, one piece at a time</h3>
+ <div class="grp"><b>1. What part of life? (Relevant)</b><div class="row">${areas.map(a=>`<button class="chip" data-a="${a}" aria-pressed="${A.area===a}">${a}</button>`).join('')}</div></div>
+ <div class="grp"><b>2. What exactly will you do? (Specific)</b><input class="txt" id="act" value="${esc(A.act||'')}" placeholder="For example: walk around my block"></div>
+ <div class="grp"><b>3. For how long? (Measurable)</b><div class="row">${[5,10,15,20,30].map(m=>`<button class="chip" data-m="${m}" aria-pressed="${A.mins==m}">${m} min</button>`).join('')}</div></div>
+ <div class="grp"><b>4. How many days a week? Start small. (Attainable)</b><div class="row">${[1,2,3,4,5,7].map(m=>`<button class="chip" data-n="${m}" aria-pressed="${A.days==m}">${m}</button>`).join('')}</div></div>
+ <div class="grp"><b>5. When? (Time)</b><div class="row">${SLOTS.map((s,i)=>`<button class="chip" data-s="${i}" aria-pressed="${A.slot==i}">${s}</button>`).join('')}</div></div>
+ <p class="small muted">My goal</p><div class="out" id="gs"></div>`;
+ const up=()=>{el.querySelector('#gs').textContent=goalText(A)||'Fill in the pieces above';save()};
+ const bind=(sel,key,num)=>{const dk=sel.slice(6,-1);el.querySelectorAll(sel).forEach(b=>b.onclick=()=>{A[key]=num?+b.dataset[dk]:b.dataset[dk];el.querySelectorAll(sel).forEach(x=>x.setAttribute('aria-pressed',x===b));up()})};
+ bind('[data-a]','area');bind('[data-m]','mins',1);bind('[data-n]','days',1);bind('[data-s]','slot',1);
+ el.querySelector('#act').oninput=e=>{A.act=e.target.value;up()};up();
+}
+const goalText=A=>A.act?`I will ${A.act.replace(/^i will /i,'')}${A.mins?` for ${A.mins} minutes`:''}${A.days?`, ${A.days} day${A.days>1?'s':''} a week`:''}${A.slot!=null?`, in the ${SLOTS[A.slot].toLowerCase()}`:''}.`:'';
+
+
+/* ---------- reusable cycle picture ---------- */
+const CY=[['feel','I feel',-90],['think','I think',0],['do','I do',90],['then','Then',180]];
+const wrapT=(t,n)=>{t=String(t||'');if(t.length<=n)return[t];const w=t.split(' ');let a='',b='';for(const x of w){if((a+' '+x).trim().length<=n&&!b)a=(a+' '+x).trim();else b=(b+' '+x).trim()}return[a,b.length>n?b.slice(0,n-1)+'…':b]};
+function cycleSVG(v,rev,sfx){
+ const cx=180,cy=165,r=122,col=rev?'#1d4f86':'#e0603e',fill=rev?'#e3ecf8':'#fbe3da',pt=a=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];
+ let arcs='';for(const[, ,a] of CY){const[x1,y1]=pt(a+24),[x2,y2]=pt(a+66);arcs+=rev?`<path d="M${x2.toFixed(1)} ${y2.toFixed(1)}A${r} ${r} 0 0 0 ${x1.toFixed(1)} ${y1.toFixed(1)}" marker-end="url(#ah${sfx})"/>`:`<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}A${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" marker-end="url(#ah${sfx})"/>`}
+ const nodes=CY.map(([k,l,a])=>{const[x,y]=pt(a),ln=wrapT(v[k],19);return `<g class="nd"><rect x="${x-72}" y="${y-30}" width="144" height="${ln[1]?66:52}" rx="14" fill="${fill}" stroke="${col}" stroke-width="3"/><text x="${x}" y="${y-11}" text-anchor="middle" font-size="12" font-weight="700" fill="#51606f">${l.toUpperCase()}</text>${ln.map((t,i)=>`<text x="${x}" y="${y+8+i*17}" text-anchor="middle" font-size="15" font-weight="700" fill="#14202e">${esc(t)}</text>`).join('')}</g>`}).join('');
+ return `<svg viewBox="-34 0 428 340" role="img" aria-label="${rev?'Turning the loop around':'The stuck loop'}: ${CY.map(c=>c[1]+' '+(v[c[0]]||'')).join(', ')}" font-family="Atkinson Hyperlegible,sans-serif"><defs><marker id="ah${sfx}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${col}"/></marker></defs>
+ <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-opacity=".12" stroke-width="22"/>
+ <g class="spin ${rev?'ccw':''}" stroke="${col}" stroke-width="6" fill="none" stroke-linecap="round">${arcs}</g>
+ <circle cx="${cx}" cy="${cy-8}" r="30" fill="${fill}"/>${fo(cx-16,cy-24,rev?'sun':'cloud-rain',32,col)}
+ <text x="${cx}" y="${cy+46}" text-anchor="middle" font-family="Lexend,sans-serif" font-size="14" fill="${col}">${rev?'Turning it around':'The stuck loop'}</text>${nodes}</svg>`;
+}
+const DEP={feel:'Tired, sad',think:"What's the point?",do:'Stay in bed',then:'Things pile up, guilt'};
+const DEPOPT={feel:['Tired','Sad','Empty','Heavy','Numb','Irritable'],think:["What's the point?",'I\'m lazy','I can\'t do it','Nobody cares','It won\'t help'],do:['Stay in bed','Skip calls','Stop hobbies','Watch TV all day','Skip meals','Stay inside'],then:['Things pile up','I feel guilty','I feel more alone','I feel worse','I fall behind']};
+const ACTS=['Take a 5-minute walk','Text one friend','Shower and get dressed','Do one small chore','Step outside for fresh air','Play a song I love','Eat a real meal','Call someone I trust'];
+function loopMap(el,A){
+ A.loop=A.loop||{};
+ const draw=()=>{el.querySelector('#cf').innerHTML=cycleSVG(Object.fromEntries(CY.map(([k])=>[k,A.loop[k]||'…'])),false,'m')};
+ el.innerHTML=`<h3>Map your loop</h3><p>Pick what fits you for each part. Watch your loop fill in.</p><div class="cyc" id="cf"></div><div class="nodes" style="margin-top:14px">${CY.map(([k,l])=>`<div class="grp"><b>${l}…</b><div class="row">${DEPOPT[k].map(o=>`<button class="chip" data-k="${k}" data-v="${esc(o)}" aria-pressed="${A.loop[k]===o}">${esc(o)}</button>`).join('')}</div></div>`).join('')}</div>`;
+ el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;A.loop[k]=A.loop[k]===b.dataset.v?'':b.dataset.v;el.querySelectorAll(`[data-k="${k}"]`).forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===A.loop[k]));save();draw()});
+ draw();
+}
+function loopFlip(el,A){
+ A.loop=A.loop||{};
+ const stuck=Object.fromEntries(CY.map(([k])=>[k,A.loop[k]||DEP[k]]));
+ const flip=()=>({do:A.act||'One small action',think:'I did something',feel:'A little more energy',then:'Things feel lighter'});
+ el.innerHTML=`<h3>Turn the loop around</h3><p>Depression says: <b>wait until you feel like it.</b> But feelings follow actions. One small action can start the loop turning the other way.</p>
+ <div class="grp"><b>Pick one small action, the opposite of what depression wants</b><div class="row">${ACTS.map(a=>`<button class="chip" data-a="${esc(a)}" aria-pressed="${A.act===a}">${esc(a)}</button>`).join('')}</div></div>
+ <div class="row" style="margin:10px 0"><button class="btn coral" id="flipB">${A.flipped?'Show the stuck loop':'Turn it around'}</button></div>
+ <div class="cyc" id="cf2" aria-live="polite"></div><p class="delta" id="fmsg"></p>`;
+ const draw=()=>{el.querySelector('#cf2').innerHTML=cycleSVG(A.flipped?flip():stuck,!!A.flipped,'f');el.querySelector('#fmsg').textContent=A.flipped?'You don\'t have to feel like it first. Do the small thing, then notice what changes.':A.act?'':'Pick an action above, then tap "Turn it around."';el.querySelector('#flipB').textContent=A.flipped?'Show the stuck loop':'Turn it around'};
+ el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{A.act=b.dataset.a;el.querySelectorAll('[data-a]').forEach(x=>x.setAttribute('aria-pressed',x===b));save();draw()});
+ el.querySelector('#flipB').onclick=()=>{if(!A.act&&!A.flipped){toast('Pick one small action first');return}A.flipped=!A.flipped;save();draw()};
+ draw();
+}
+
+
+/* ---------- icons, clinical diagrams and printable handouts ---------- */
+const ICONS={"activity": "<svg aria-hidden=\"true\" class=\"lucide lucide-activity\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\" /> </svg>", "brain": "<svg aria-hidden=\"true\" class=\"lucide lucide-brain\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z\" /> <path d=\"M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z\" /> <path d=\"M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4\" /> <path d=\"M17.599 6.5a3 3 0 0 0 .399-1.375\" /> <path d=\"M6.003 5.125A3 3 0 0 0 6.401 6.5\" /> <path d=\"M3.477 10.896a4 4 0 0 1 .585-.396\" /> <path d=\"M19.938 10.5a4 4 0 0 1 .585.396\" /> <path d=\"M6 18a4 4 0 0 1-1.967-.516\" /> <path d=\"M19.967 17.484A4 4 0 0 1 18 18\" /> </svg>", "heart": "<svg aria-hidden=\"true\" class=\"lucide lucide-heart\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\" /> </svg>", "footprints": "<svg aria-hidden=\"true\" class=\"lucide lucide-footprints\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z\" /> <path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z\" /> <path d=\"M16 17h4\" /> <path d=\"M4 13h4\" /> </svg>", "wind": "<svg aria-hidden=\"true\" class=\"lucide lucide-wind\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12.8 19.6A2 2 0 1 0 14 16H2\" /> <path d=\"M17.5 8a2.5 2.5 0 1 1 2 4H2\" /> <path d=\"M9.8 4.4A2 2 0 1 1 11 8H2\" /> </svg>", "message-circle": "<svg aria-hidden=\"true\" class=\"lucide lucide-message-circle\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\" /> </svg>", "refresh-ccw": "<svg aria-hidden=\"true\" class=\"lucide lucide-refresh-ccw\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" /> <path d=\"M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16\" /> <path d=\"M16 16h5v5\" /> </svg>", "fence": "<svg aria-hidden=\"true\" class=\"lucide lucide-fence\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M4 3 2 5v15c0 .6.4 1 1 1h2c.6 0 1-.4 1-1V5Z\" /> <path d=\"M6 8h4\" /> <path d=\"M6 18h4\" /> <path d=\"m12 3-2 2v15c0 .6.4 1 1 1h2c.6 0 1-.4 1-1V5Z\" /> <path d=\"M14 8h4\" /> <path d=\"M14 18h4\" /> <path d=\"m20 3-2 2v15c0 .6.4 1 1 1h2c.6 0 1-.4 1-1V5Z\" /> </svg>", "anchor": "<svg aria-hidden=\"true\" class=\"lucide lucide-anchor\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 22V8\" /> <path d=\"M5 12H2a10 10 0 0 0 20 0h-3\" /> <circle cx=\"12\" cy=\"5\" r=\"3\" /> </svg>", "flag": "<svg aria-hidden=\"true\" class=\"lucide lucide-flag\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\" /> <line x1=\"4\" x2=\"4\" y1=\"22\" y2=\"15\" /> </svg>", "eye": "<svg aria-hidden=\"true\" class=\"lucide lucide-eye\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" /> </svg>", "hand": "<svg aria-hidden=\"true\" class=\"lucide lucide-hand\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2\" /> <path d=\"M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2\" /> <path d=\"M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8\" /> <path d=\"M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\" /> </svg>", "ear": "<svg aria-hidden=\"true\" class=\"lucide lucide-ear\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0\" /> <path d=\"M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4\" /> </svg>", "flower-2": "<svg aria-hidden=\"true\" class=\"lucide lucide-flower-2\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1\" /> <circle cx=\"12\" cy=\"8\" r=\"2\" /> <path d=\"M12 10v12\" /> <path d=\"M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z\" /> <path d=\"M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z\" /> </svg>", "apple": "<svg aria-hidden=\"true\" class=\"lucide lucide-apple\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z\" /> <path d=\"M10 2c1 .5 2 2 2 5\" /> </svg>", "target": "<svg aria-hidden=\"true\" class=\"lucide lucide-target\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <circle cx=\"12\" cy=\"12\" r=\"10\" /> <circle cx=\"12\" cy=\"12\" r=\"6\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> </svg>", "ruler": "<svg aria-hidden=\"true\" class=\"lucide lucide-ruler\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z\" /> <path d=\"m14.5 12.5 2-2\" /> <path d=\"m11.5 9.5 2-2\" /> <path d=\"m8.5 6.5 2-2\" /> <path d=\"m17.5 15.5 2-2\" /> </svg>", "circle-check": "<svg aria-hidden=\"true\" class=\"lucide lucide-circle-check\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m9 12 2 2 4-4\" /> </svg>", "calendar": "<svg aria-hidden=\"true\" class=\"lucide lucide-calendar\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M8 2v4\" /> <path d=\"M16 2v4\" /> <rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /> <path d=\"M3 10h18\" /> </svg>", "zap": "<svg aria-hidden=\"true\" class=\"lucide lucide-zap\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\" /> </svg>", "moon": "<svg aria-hidden=\"true\" class=\"lucide lucide-moon\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\" /> </svg>", "circle-alert": "<svg aria-hidden=\"true\" class=\"lucide lucide-circle-alert\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <circle cx=\"12\" cy=\"12\" r=\"10\" /> <line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\" /> <line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\" /> </svg>", "armchair": "<svg aria-hidden=\"true\" class=\"lucide lucide-armchair\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3\" /> <path d=\"M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z\" /> <path d=\"M5 18v2\" /> <path d=\"M19 18v2\" /> </svg>", "cloud-rain": "<svg aria-hidden=\"true\" class=\"lucide lucide-cloud-rain\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\" /> <path d=\"M16 14v6\" /> <path d=\"M8 14v6\" /> <path d=\"M12 16v6\" /> </svg>", "bed": "<svg aria-hidden=\"true\" class=\"lucide lucide-bed\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M2 4v16\" /> <path d=\"M2 8h18a2 2 0 0 1 2 2v10\" /> <path d=\"M2 17h20\" /> <path d=\"M6 8v9\" /> </svg>", "smile": "<svg aria-hidden=\"true\" class=\"lucide lucide-smile\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M8 14s1.5 2 4 2 4-2 4-2\" /> <line x1=\"9\" x2=\"9.01\" y1=\"9\" y2=\"9\" /> <line x1=\"15\" x2=\"15.01\" y1=\"9\" y2=\"9\" /> </svg>", "users": "<svg aria-hidden=\"true\" class=\"lucide lucide-users\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <path d=\"M16 3.13a4 4 0 0 1 0 7.75\" /> </svg>", "info": "<svg aria-hidden=\"true\" class=\"lucide lucide-info\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 16v-4\" /> <path d=\"M12 8h.01\" /> </svg>", "printer": "<svg aria-hidden=\"true\" class=\"lucide lucide-printer\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\" /> <path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\" /> <rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\" /> </svg>", "file-text": "<svg aria-hidden=\"true\" class=\"lucide lucide-file-text\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" /> <path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /> <path d=\"M10 9H8\" /> <path d=\"M16 13H8\" /> <path d=\"M16 17H8\" /> </svg>", "hourglass": "<svg aria-hidden=\"true\" class=\"lucide lucide-hourglass\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M5 22h14\" /> <path d=\"M5 2h14\" /> <path d=\"M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22\" /> <path d=\"M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2\" /> </svg>", "sun": "<svg aria-hidden=\"true\" class=\"lucide lucide-sun\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M12 2v2\" /> <path d=\"M12 20v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"m17.66 17.66 1.41 1.41\" /> <path d=\"M2 12h2\" /> <path d=\"M20 12h2\" /> <path d=\"m6.34 17.66-1.41 1.41\" /> <path d=\"m19.07 4.93-1.41 1.41\" /> </svg>", "sparkles": "<svg aria-hidden=\"true\" class=\"lucide lucide-sparkles\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\" /> <path d=\"M20 3v4\" /> <path d=\"M22 5h-4\" /> <path d=\"M4 17v2\" /> <path d=\"M5 18H3\" /> </svg>", "list-checks": "<svg aria-hidden=\"true\" class=\"lucide lucide-list-checks\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"m3 17 2 2 4-4\" /> <path d=\"m3 7 2 2 4-4\" /> <path d=\"M13 6h8\" /> <path d=\"M13 12h8\" /> <path d=\"M13 18h8\" /> </svg>", "heart-pulse": "<svg aria-hidden=\"true\" class=\"lucide lucide-heart-pulse\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\" /> <path d=\"M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\" /> </svg>", "book-open": "<svg aria-hidden=\"true\" class=\"lucide lucide-book-open\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 7v14\" /> <path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\" /> </svg>", "pencil": "<svg aria-hidden=\"true\" class=\"lucide lucide-pencil\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /> <path d=\"m15 5 4 4\" /> </svg>", "arrow-left": "<svg aria-hidden=\"true\" class=\"lucide lucide-arrow-left\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"m12 19-7-7 7-7\" /> <path d=\"M19 12H5\" /> </svg>"};
+const H={"stress": {"kicker": "Handout 1", "dek": "Stress shows up in your body, mind, feelings and actions. Knowing your signs tells you where to help.", "points": [["Stress turns on", "Something hard happens and your body gets ready to fight or run. Your heart speeds up and muscles tighten."], ["It spreads", "Stress shows up in your body, your thoughts, your feelings and what you do."], ["You can turn it down", "Skills, support, sleep, movement and meaning help your body shift back to rest."]], "key": "Some stress is normal. Stress that stays on too long wears down your health. Small daily skills help you bounce back.", "two": {"h": "Signs of stress and what helps", "cols": [{"t": "Common signs", "tone": "o", "items": [["heart-pulse", "Body", "Headaches, tight muscles, upset stomach, poor sleep"], ["brain", "Mind", "Worry, racing thoughts, hard to focus"], ["heart", "Feelings", "Irritable, sad, nervous, overwhelmed"], ["footprints", "Actions", "Pulling away, snapping at people, eating or smoking more"]]}, {"t": "What helps", "tone": "c", "items": [["wind", "Calm the body", "Belly breathing, a short walk, stretching"], ["pencil", "Settle the mind", "Write worries down, or talk them through"], ["users", "Care for your feelings", "Call someone you trust; use kind words with yourself"], ["list-checks", "Take one step", "Pick one small thing and do it"]]}]}, "tryT": "Three slow belly breaths", "trySteps": [["Hand on belly", "Sit back and rest one hand on your belly."], ["In for 4", "Breathe in through your nose. Let your belly rise."], ["Out for 6", "Breathe out slowly. Repeat 3 times."]]}, "breath": {"kicker": "Handout 2", "dek": "Your breath is a remote control for stress. Slow, even breathing tells your body it is safe.", "points": [["Stress speeds the breath", "Stress and pain make us breathe fast and high in the chest, or hold our breath."], ["Slow breath sends a safe signal", "Slow belly breathing switches on the body’s “rest and digest” system."], ["The body follows", "Your heart slows, muscles let go, and your mind gets clearer."]], "key": "Practice when you are calm, so the skill is ready when you need it.", "two": {"h": "Stress breathing vs. rest breathing", "cols": [{"t": "Stress breathing", "tone": "o", "items": [["zap", "Fast and shallow", "High in the chest"], ["circle-alert", "Holding your breath", "Common with pain and worry"], ["heart-pulse", "Racing heart", "The body stays on alert"]]}, {"t": "Rest breathing", "tone": "c", "items": [["wind", "Slow and even", "Low in the belly"], ["hourglass", "A longer breath out", "Helps the body settle"], ["heart", "A calmer heart", "The body shifts to rest"]]}]}, "tryT": "Square breathing", "trySteps": [["Breathe in for 4", "Slowly, through your nose."], ["Hold for 4", "Gently, without strain."], ["Out for 4, hold for 4", "Repeat 4 rounds. If 4 is too long, start with 2 or 3."]]}, "think": {"kicker": "Handout 4", "dek": "All brains fall into thinking traps. Spotting them helps you feel better and choose what to do next.", "points": [["Something happens", "A situation sets off an automatic thought."], ["The thought shapes the feeling", "“I always mess up” leads to feeling down, and then giving up."], ["Change the thought, change the loop", "Ask: Is it true? Is it kind? Is it helpful?"]], "key": "Thoughts are not facts. A truer, kinder thought is usually there if you look for it.", "two": {"h": "Common thinking traps and how to talk back", "cols": "TRAPS"}, "tryT": "From “should” to “could”", "trySteps": [["Catch it", "Notice a thought with “should,” “always” or “never.”"], ["Check it", "Is it true? Is it kind? Is it helpful?"], ["Change it", "Swap “should” for “could.” Write a truer, kinder thought."]]}, "cycle": {"kicker": "Handout 5", "dek": "Depression keeps itself going in a loop. Every part of the loop is a place to step in.", "points": [["Feeling down drains energy", "You feel tired, heavy and slow."], ["We stop doing things", "Things pile up and guilt grows. Thoughts like “What’s the point?” show up."], ["One small action reverses it", "Feelings follow actions. Do a small thing first, and energy follows."]], "key": "You don’t have to feel like it first. Start small, then notice what changes.", "two": {"h": "The stuck loop vs. turning it around", "cols": [{"t": "The stuck loop", "tone": "o", "items": [["cloud-rain", "I feel", "Tired, sad, empty"], ["message-circle", "I think", "“What’s the point?”"], ["armchair", "I do", "Stay in bed, skip calls"], ["circle-alert", "Then", "Things pile up; guilt grows"]]}, {"t": "Turning it around", "tone": "c", "items": [["footprints", "I do", "One small action"], ["message-circle", "I think", "“I did something”"], ["sun", "I feel", "A little more energy"], ["sparkles", "Then", "Things feel lighter"]]}]}, "tryT": "One small step today", "trySteps": [["Pick it", "Choose one 5–10 minute action: a walk, a text, a shower."], ["Plan it", "Decide when. Link it to something you already do."], ["Do it, then notice", "Rate your mood before and after. Any change counts."]], "note": "<b>If you are thinking about hurting yourself,</b> call or text <b>988</b> (Suicide &amp; Crisis Lifeline) or call <b>911</b>. Tell your care team how you are feeling."}, "gate": {"kicker": "Handout 3", "dek": "Why stress, sleep and mood change how much pain you feel, and what you can do to turn the volume down.", "points": [["A signal starts in the body", "An injury, tight muscles or an old problem sends a signal toward the brain."], ["It passes through a gate", "A “gate” in the spinal cord decides how much of the signal gets through."], ["The brain sets the volume", "The more that gets through, the louder the pain."]], "key": "Your daily life helps open or close the gate. That means you have some control over how much pain you feel.", "two": {"h": "What opens and closes the gate", "cols": [{"t": "Opens the gate", "sub": "more pain gets through", "tone": "o", "items": [["zap", "Stress", "Tense muscles and a stressed nervous system turn pain signals up."], ["moon", "Poor sleep", "A tired brain is more sensitive to pain."], ["circle-alert", "Worry about pain", "Fear of pain makes the brain watch for it, so it feels bigger."], ["armchair", "Sitting still too long", "Stiff, weak muscles hurt more when you do move."], ["cloud-rain", "Feeling down or alone", "Low mood and isolation lower your pain tolerance."]]}, {"t": "Closes the gate", "sub": "less pain gets through", "tone": "c", "items": [["wind", "Slow breathing and relaxing", "Calms the nervous system and loosens tight muscles."], ["bed", "Regular sleep", "A steady sleep routine lowers pain sensitivity."], ["footprints", "Gentle, paced movement", "Small amounts, often. Keeps the body strong without a flare."], ["smile", "Doing something you enjoy", "Pleasure releases the body’s own pain relievers."], ["users", "Time with people", "Connection and distraction turn the volume down."]]}]}, "tryT": "Close the gate in 2 minutes", "trySteps": [["Get comfortable", "Sit back. Let your shoulders drop. Put one hand on your belly."], ["Breathe low and slow", "In through your nose for 4. Out slowly for 6."], ["Notice", "Do this 6 times. Then rate your pain again. Any change counts."]], "note": "<b>Talk with your care team</b> about any pain that is new, sudden or very strong, or that comes with numbness, weakness, fever, or trouble controlling your bladder or bowels.", "src": "Based on the gate control theory of pain (Melzack &amp; Wall, 1965)."}, "ground": {"kicker": "Handout 6", "dek": "Pain and stress can pull you in like a whirlpool. Grounding uses your senses to bring you back to right now.", "points": [["Attention gets stuck", "Pain, worry or memories can take over all your attention."], ["Senses pull it back", "Noticing what you see, feel and hear brings you into the present."], ["The present is steadier ground", "The pain may still be there, but it is not the only thing there."]], "key": "Grounding works best when you practice it often, not only in hard moments.", "two": {"h": "More ways to ground, and when to use them", "cols": [{"t": "Grounding skills", "tone": "c", "items": [["footprints", "Body", "Press your feet into the floor. Notice the chair holding you."], ["wind", "Breathe", "Slow breath in for 4, out for 6."], ["eye", "Observe", "Describe one object in detail: color, shape, texture."], ["book-open", "Distract", "Count back from 100 by 7s, or name animals from A to Z."]]}, {"t": "Good times to use it", "tone": "o", "items": [["circle-alert", "When pain flares", "Before it takes over your whole day."], ["zap", "When you feel overwhelmed or numb", "To come back into your body."], ["moon", "When you can’t sleep", "Instead of lying there worrying."], ["users", "Before a hard conversation", "To start from a steadier place."]]}]}, "tryT": "5-4-3-2-1", "trySteps": [["See 5, feel 4", "Name 5 things you can see and 4 you can feel."], ["Hear 3, smell 2", "Name 3 things you can hear and 2 you can smell."], ["Taste 1, then breathe", "Name 1 thing you can taste. Take one slow breath."]]}, "goal": {"kicker": "Handout 7", "dek": "Big goals get done in small steps. A SMART goal turns “get healthy” into something you can do this week.", "points": [["Start with what matters", "Pick an area of life that is important to you."], ["Make it SMART", "Specific, Measurable, Attainable, Relevant and Timed."], ["Check your confidence", "If you are less than 7 out of 10 sure, make it smaller."]], "key": "Small wins build big change. A goal you can reach beats a big goal you never start.", "two": {"h": "From vague to SMART", "cols": [{"t": "Too vague", "tone": "o", "items": [["circle-alert", "“Get healthy”", "What exactly? How much? When?"], ["circle-alert", "“Exercise more”", "Hard to start, and hard to know when you’re done."], ["circle-alert", "“Stop stressing”", "Not something you can do directly."]]}, {"t": "SMART", "tone": "c", "items": [["circle-check", "“Walk 10 minutes after lunch, Mon, Wed, Fri”", "Specific, measurable and timed."], ["circle-check", "“In bed by 10:30 on weeknights”", "Clear and small."], ["circle-check", "“Belly breathing 3 times a day, before meals”", "Linked to a daily routine."]]}]}, "tryT": "Write your goal", "trySteps": [["Pick the action", "What exactly will you do?"], ["Set the amount and time", "How long, how often, and when?"], ["Rate your confidence", "0–10. Below 7? Make it smaller."]]}};
+const ic=(n,z=22)=>(ICONS[n]||'').replace('width="24"',`width="${z}"`).replace('height="24"',`height="${z}"`);
+const TI={stress:'activity',breath:'wind',think:'message-circle',cycle:'refresh-ccw',gate:'fence',ground:'anchor',goal:'flag'};
+const TONE={Stress:'#c94a2b',Mood:'#6a4c9c',Thinking:'#1d3f66',Pain:'#a3324f',Goals:'#1d6e8a'};
+const fo=(x,y,n,z,c)=>`<g transform="translate(${x} ${y})" style="color:${c}">${ic(n,z)}</g>`;
+let UID=0;const uniq=x=>{const u=++UID;return x.replace(/id="([A-Za-z]+)"/g,`id="$1u${u}"`).replace(/url\(#([A-Za-z]+)\)/g,`url(#$1u${u})`)};
+const SVGH=(vb,lab,body)=>uniq(`<svg viewBox="${vb}" role="img" aria-label="${lab}" font-family="Atkinson Hyperlegible,sans-serif">${body}</svg>`);
+const dbox=(x,y,icn,t,d,c,w=190)=>`<g><rect x="${x}" y="${y}" width="${w}" height="96" rx="12" fill="#fff" stroke="#d7dee6" stroke-width="1.5"/><rect x="${x}" y="${y+10}" width="5" height="76" rx="2.5" fill="${c}"/><circle cx="${x+36}" cy="${y+32}" r="19" fill="${c}" fill-opacity=".12"/>${fo(x+25,y+21,icn,22,c)}<text x="${x+64}" y="${y+38}" font-size="18" font-weight="700" fill="#1b2430">${t}</text>${wrapT(d,23).map((l,i)=>`<text x="${x+20}" y="${y+66+i*17}" font-size="14" fill="#556373">${esc(l)}</text>`).join('')}</g>`;
+const DIAG={
+stress:()=>SVGH('0 0 520 360','Stress in the center affects body, mind, feelings and actions',`<g stroke="#a9b9ca" stroke-width="1.6" stroke-dasharray="4 5"><path d="M214 140L200 110M306 140L320 110M214 220L200 250M306 220L320 250"/></g><circle cx="260" cy="180" r="74" fill="#c94a2b" fill-opacity=".08"/><circle cx="260" cy="180" r="56" fill="#1d3f66"/><text x="260" y="187" text-anchor="middle" font-family="Lexend,sans-serif" font-size="21" fill="#fff">Stress</text>${dbox(10,12,'heart-pulse','Body','Headaches, tight muscles','#c94a2b')}${dbox(320,12,'brain','Mind','Worry, racing thoughts','#1d3f66')}${dbox(10,252,'heart','Feelings','Irritable, overwhelmed','#a3324f')}${dbox(320,252,'footprints','Actions','Pulling away, eating more','#1d6e8a')}`),
+breath:()=>{const L=(x,y,a,b,anc)=>`<text x="${x}" y="${y}" text-anchor="${anc}" font-size="15" font-weight="700" fill="#1d3f66">${a}</text><text x="${x}" y="${y+18}" text-anchor="${anc}" font-size="14" fill="#556373">${b}</text>`;
+ return SVGH('0 0 520 340','Square breathing: in for 4, hold for 4, out for 4, hold for 4',`<defs><marker id="bar" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c94a2b"/></marker></defs><rect x="150" y="50" width="220" height="220" rx="18" fill="#f6f8fb" stroke="#1d3f66" stroke-width="4"/><g stroke="#c94a2b" stroke-width="4" stroke-linecap="round" marker-end="url(#bar)"><path d="M150 200V130"/><path d="M220 50H300"/><path d="M370 120V190"/><path d="M300 270H220"/></g><g fill="#fff" stroke="#1d3f66" stroke-width="3"><circle cx="150" cy="270" r="9"/><circle cx="150" cy="50" r="9"/><circle cx="370" cy="50" r="9"/><circle cx="370" cy="270" r="9"/></g>${L(136,156,'Breathe in','4 seconds','end')}${L(260,22,'Hold','4 seconds','middle')}${L(384,156,'Breathe out','4 seconds','start')}${L(260,298,'Hold','4 seconds','middle')}<circle cx="260" cy="148" r="34" fill="#1d3f66" fill-opacity=".1"/>${fo(242,130,'wind',36,'#1d3f66')}<text x="260" y="210" text-anchor="middle" font-family="Lexend,sans-serif" font-size="17" fill="#1d3f66">Repeat 4 rounds</text>`)},
+think:()=>SVGH('0 0 520 360','Something happens, a thought, a feeling, and an action',`<defs><marker id="tar" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d3f66"/></marker></defs><g stroke="#1d3f66" stroke-width="2.6" fill="none" marker-end="url(#tar)"><path d="M206 60H312"/><path d="M415 114V240"/><path d="M314 300H208"/></g>${dbox(10,12,'zap','Situation','Something happens','#556373')}${dbox(320,12,'message-circle','Thought','“I always mess up”','#c94a2b')}${dbox(320,252,'heart','Feeling','Down, tense','#a3324f')}${dbox(10,252,'footprints','Action','Give up, pull away','#1d6e8a')}<rect x="132" y="150" width="256" height="60" rx="30" fill="#e8eef6"/><text x="260" y="176" text-anchor="middle" font-size="15" font-weight="700" fill="#1d3f66">Is it true? Is it kind?</text><text x="260" y="196" text-anchor="middle" font-size="15" font-weight="700" fill="#1d3f66">Is it helpful?</text>`),
+cycle:()=>uniq(cycleSVG(DEP,false,'d')),
+gate:()=>{let v='';for(let i=0;i<11;i++)v+=`<rect x="231" y="${128+i*25}" width="38" height="20" rx="6"/>`;
+ return SVGH('14 0 516 418','A pain signal starts in the hand, passes through a gate in the spinal cord, and only some reaches the brain',`<defs><marker id="gar" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c94a2b"/></marker><clipPath id="gcp"><circle cx="440" cy="250" r="76"/></clipPath></defs><g fill="#f6f8fb" stroke="#a9b9ca" stroke-width="1.6">${v}</g><path d="M250 104V404" stroke="#1d3f66" stroke-width="3.2"/><path d="M190 92C170 92 160 72 172 58C164 40 182 22 202 28C210 12 236 10 248 22C262 10 290 14 296 30C318 26 334 46 326 62C340 74 330 96 310 96C304 110 282 114 270 104C258 114 232 114 222 104C208 110 190 104 190 92Z" fill="#e8eef6" stroke="#1d3f66" stroke-width="2.2" stroke-linejoin="round"/><path d="M206 50c10 6 20 2 26-8M230 72c12-6 26 2 30 12M268 44c10 8 24 6 30-2M212 86c10-6 22-4 28 4M282 78c8-8 20-8 28 0M250 24v22" stroke="#1d3f66" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".55"/><circle cx="92" cy="330" r="56" fill="#c94a2b" opacity=".07"/><circle cx="92" cy="330" r="45" fill="#c94a2b" opacity=".09"/><circle cx="92" cy="330" r="34" fill="#fbebe6" stroke="#c94a2b" stroke-width="2"/>${fo(75,313,'hand',34,'#c94a2b')}<path d="M128 322C180 314 214 296 242 260" stroke="#c94a2b" stroke-width="4" fill="none" stroke-linecap="round" marker-end="url(#gar)"/><path d="M264 240V122" stroke="#c94a2b" stroke-width="2.4" stroke-dasharray="5 6" fill="none" stroke-linecap="round" marker-end="url(#gar)"/><text x="222" y="200" text-anchor="end" font-size="15" fill="#556373" font-style="italic">fewer signals</text><text x="222" y="218" text-anchor="end" font-size="15" fill="#556373" font-style="italic">when it closes</text><path d="M259 244L372 214M259 256L372 286" stroke="#1d3f66" stroke-width="1.2" stroke-dasharray="3 4"/><circle cx="250" cy="250" r="10" fill="#fff" stroke="#1d3f66" stroke-width="2.6"/><circle cx="440" cy="250" r="78" fill="#fff" stroke="#1d3f66" stroke-width="2"/><g clip-path="url(#gcp)"><rect x="362" y="172" width="160" height="160" fill="#f6f8fb"/><path d="M362 228H414M362 272H414" stroke="#c94a2b" stroke-width="4" opacity=".35" stroke-linecap="round"/><path d="M362 250H492" stroke="#c94a2b" stroke-width="5" stroke-linecap="round" marker-end="url(#gar)"/><rect x="414" y="206" width="9" height="90" rx="2" fill="#1d3f66"/><rect x="458" y="206" width="9" height="90" rx="2" fill="#1d3f66"/><path d="M423 220h35M423 238h35M423 220l35 18M423 262h35M423 280h35M423 280l35-18" stroke="#1d3f66" stroke-width="3.5" fill="none"/></g><circle cx="34" cy="398" r="13" fill="#c94a2b"/><text x="34" y="403" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">1</text><text x="54" y="403" font-size="17" fill="#1b2430" font-weight="700">Signal starts</text><circle cx="384" cy="356" r="13" fill="#c94a2b"/><text x="384" y="361" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">2</text><text x="404" y="361" font-size="17" fill="#1b2430" font-weight="700">The gate</text><circle cx="356" cy="46" r="13" fill="#c94a2b"/><text x="356" y="51" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">3</text><text x="376" y="51" font-size="17" fill="#1b2430" font-weight="700">The brain</text><text x="222" y="152" font-size="15" fill="#556373" text-anchor="end">spinal cord</text>`)},
+ground:()=>{const R=[[5,'see','eye','A window, a cup, something blue'],[4,'feel','hand','Your feet on the floor, your shirt'],[3,'hear','ear','A fan, traffic, your own breath'],[2,'smell','flower-2','Soap, coffee, fresh air'],[1,'taste','apple','Toothpaste, water, gum']];
+ return SVGH('0 0 390 330','Grounding 5-4-3-2-1 with the five senses',`<path d="M36 34V298" stroke="#d7dee6" stroke-width="4"/>${R.map(([n,w,i,e],k)=>{const y=34+k*66;return `<circle cx="36" cy="${y}" r="24" fill="#1d3f66"/><text x="36" y="${y+8}" text-anchor="middle" font-family="Lexend,sans-serif" font-size="22" fill="#fff">${n}</text><circle cx="100" cy="${y}" r="22" fill="#1d6e8a" fill-opacity=".12"/>${fo(88,y-12,i,24,'#1d6e8a')}<text x="136" y="${y-3}" font-size="18" font-weight="700" fill="#1b2430">${n} thing${n>1?'s':''} you can ${w}</text><text x="136" y="${y+18}" font-size="14.5" fill="#556373">${e}</text>`}).join('')}`)},
+goal:()=>{const C=[['S','Specific','target','What exactly?'],['M','Measurable','ruler','How much?'],['A','Attainable','circle-check','Small enough?'],['R','Relevant','heart','Why it matters'],['T','Timed','calendar','When?']],cl=['#1d3f66','#1d6e8a','#c94a2b','#a3324f','#6a4c9c'];
+ return SVGH('0 0 520 300','SMART goal: specific, measurable, attainable, relevant, timed',C.map(([L,w,i,q],k)=>{const x=6+k*103;return `<rect x="${x}" y="10" width="94" height="276" rx="14" fill="${cl[k]}" fill-opacity=".08" stroke="${cl[k]}" stroke-opacity=".35"/><text x="${x+47}" y="76" text-anchor="middle" font-family="Lexend,sans-serif" font-size="52" font-weight="600" fill="${cl[k]}">${L}</text><circle cx="${x+47}" cy="122" r="22" fill="#fff"/>${fo(x+35,110,i,24,cl[k])}<text x="${x+47}" y="178" text-anchor="middle" font-size="14" font-weight="700" fill="#1b2430">${w}</text>${wrapT(q,11).map((l,j)=>`<text x="${x+47}" y="${206+j*18}" text-anchor="middle" font-size="14" fill="#556373">${esc(l)}</text>`).join('')}`}).join(''))}
+};
+const cover=id=>{const t=T.find(x=>x.id===id);return `<div class="cv2" style="--c:${TONE[t.topic]}"><div class="cvbg">${DIAG[id]()}</div><span class="cvi">${ic(TI[id],38)}</span><span class="cvl">${ic('file-text',14)} Worksheet + printable handout</span></div>`};
+const mini=id=>`<span class="mi">${ic(TI[id],24)}</span>`;
+function renderHandout(id){
+ const t=T.find(x=>x.id===id),h=H[id];if(!t||!h)return;const A=S.ans[id]||{},c=t.mine(A);
+ const cols=h.two.cols==='TRAPS'?[{t:'Watch for',tone:'o',items:TRAPS.slice(0,4).map(x=>['message-circle',x[0],x[2]])},{t:'And these',tone:'o',items:TRAPS.slice(4).map(x=>['message-circle',x[0],x[2]])}]:h.two.cols;
+ $('#paper').innerHTML=`<header class="mast"><span class="brand"><span class="bl">${ic('activity',16)}</span>MindTools</span><span>${t.topic} skills · ${h.kicker}</span></header>
+ <h1 class="ht">${t.title}</h1><p class="dek">${h.dek}</p>
+ <section class="hs"><h2><span class="n">1</span>How it works</h2><div class="how"><div class="hfig">${DIAG[id]()}</div><div><ol class="hsteps">${h.points.map((p,i)=>`<li><span class="badge">${i+1}</span><div><b>${p[0]}</b>${p[1]}</div></li>`).join('')}</ol><p class="key"><b>The key idea:</b> ${h.key}</p></div></div></section>
+ <section class="hs"><h2><span class="n">2</span>${h.two.h}</h2><div class="oc">${cols.map(col=>`<div class="col ${col.tone}"><h3>${col.t}${col.sub?`<small>${col.sub}</small>`:''}</h3><ul>${col.items.map(([n,a,b])=>`<li><span class="ib">${ic(n)}</span><div><b>${a}</b>${b?`<span>${b}</span>`:''}</div></li>`).join('')}</ul></div>`).join('')}</div></section>
+ <section class="hs"><h2><span class="n">3</span>Try it now</h2><div class="try"><h3>${ic(TI[id],20)} ${h.tryT}</h3><ol>${h.trySteps.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('')}</ol></div></section>
+ <section class="hs"><h2><span class="n">4</span>${esc(c.title)}</h2><div class="plan">${t.mine({}).items.map(([k])=>{const v=(c.items.find(i=>i[0]===k)||[])[1];return `<div class="pl"><span>${esc(k)}</span><div class="ln">${v?esc(v):'&nbsp;'}</div></div>`}).join('')}</div>${h.note?`<div class="note">${ic('info',20)}<div>${h.note}</div></div>`:''}</section>
+ <footer class="hf"><span>Adapted from the IHPTP Brief Health Psychology Treatment Tools.${h.src?' '+h.src:''}</span><span>MindTools · Healthy Minds, Healthy Bodies, Healthy Communities</span></footer>`;
+}
+
+/* ---------- worksheet content ---------- */
+const WHEN=['When I wake up','Before bed','When pain flares','Before a hard talk','When I feel angry','In the waiting room','When I can\'t stop worrying'];
+const list=a=>(a&&a.length)?a.join(', '):'';
+const T=[
+{id:'stress',title:'My Stress Map',topic:'Stress',mins:6,blurb:'See where stress shows up in you, and pick a helper for each place.',steps:[
+ {s:0,t:'learn',h:'Stress shows up in 4 places',fig:stressFig,body:'<p>Some stress is OK. It can even make us stronger. But when stress stays on too long, it wears us down. It can make health problems like blood pressure, pain and sleep worse.</p><p>Stress shows up in your <b>body</b>, your <b>mind</b>, your <b>feelings</b>, and what you <b>do</b>. When you know where it shows up, you know where to help.</p>'},
+ {s:1,t:'sliders',h:'Check in',items:[['level','How much stress do you feel today?','None','The most ever']]},
+ {s:1,t:'pick',id:'signs',h:'Which of these do you notice in you?',groups:[['Body',['Headaches','Tight muscles','Upset stomach','Tired','Fast heartbeat','Trouble sleeping']],['Mind',['Worry','Hard to focus','Forgetful','Racing thoughts']],['Feelings',['Irritable','Sad','Nervous','Overwhelmed']],['Actions',['Eating more or less','Pulling away from people','Snapping at people','Smoking or drinking more']]]},
+ {s:2,t:'reflect',qs:[['hard','Where does stress hit you the hardest?',['My body','My sleep','My mood','How I act with people']],['helps','What already helps, even a little?',['Going for a walk','Prayer','Talking to someone','Music']]]},
+ {s:3,t:'custom',run:bellyTry},
+ {s:4,t:'pick',id:'helpers',h:'Pick a helper for each place',groups:[['Body',['Belly breathing','A short walk','Stretching','A warm shower']],['Mind',['Write my worries down','Talk it out','Grounding 5-4-3-2-1']],['Feelings',['Kind words to myself','Call someone I trust','Music I love']],['Actions',['One small step','Pause before I react','Make a simple plan']]]},
+ {s:4,t:'mine'}],
+ mine:A=>({title:'My Stress Signals',items:[['Stress today',A.level!=null?A.level+' out of 10':''],['Signs I notice',list(A.signs)],['Hits me hardest',A.hard],['Already helps',A.helps],['My helpers',list(A.helpers)]]})},
+
+{id:'breath',title:'Square Breathing',topic:'Stress',mins:3,blurb:'Use your breath to shift your body from stress to rest.',steps:[
+ {s:0,t:'learn',h:'Your breath is a remote control for stress',body:'<p>When we are stressed or in pain, we breathe fast and high in the chest. Sometimes we hold our breath.</p><p>Slow breathing low in the belly tells your brain: <b>I am safe</b>. Your heart slows down. Your muscles let go.</p><p>Put a hand on your belly. Let it rise when you breathe in.</p>'},
+ {s:1,t:'sliders',h:'Before you start',items:[['before','How stressed is your body right now?','Calm','Very stressed']]},
+ {s:3,t:'custom',run:squareTry},
+ {s:1,t:'sliders',h:'After',items:[['after','How stressed is your body now?','Calm','Very stressed']],cmp:['before','after']},
+ {s:2,t:'reflect',qs:[['felt','What did you notice in your body?',['My shoulders dropped','I feel calmer','It was hard to slow down','I feel sleepy']]]},
+ {s:4,t:'pick',id:'when',h:'When could square breathing help you?',groups:[['',WHEN]]},
+ {s:4,t:'mine'}],
+ mine:A=>({title:'My Breathing Plan',items:[['Seconds per side',(A.count||4)+''],['Before and after',A.before!=null&&A.after!=null?`${A.before} → ${A.after}`:''],['What I noticed',A.felt],['I will use it',list(A.when)]]})},
+
+{id:'think',title:'Thinking Traps',topic:'Thinking',mins:8,blurb:'Spot the traps your brain falls into, and talk back to them.',steps:[
+ {s:0,t:'learn',h:'All brains fall into thinking traps',fig:mapFig,body:'<p>Something happens. A thought pops up. The thought changes how we feel and what we do.</p><p>Many thoughts are not true. When a brain gets stuck in the same unhelpful thoughts, it can lead to feeling down, worried or stuck.</p><p>The good news: you can learn to spot a trap and talk back to it.</p>'},
+ {s:1,t:'custom',run:trapsTry},
+ {s:2,t:'reflect',qs:[['thought','Write a thought that keeps showing up for you',['I should be doing more','I always mess up','They think I\'m lazy']]]},
+ {s:3,t:'custom',run:couldTry},
+ {s:2,t:'reflect',qs:[['friend','What would you say to a good friend who had this thought?',['You\'re doing your best','One bad day doesn\'t make you bad']],['truer','Now write a truer, kinder thought for yourself',['I am learning','I can take one small step','Some days are hard, and that\'s OK']]]},
+ {s:4,t:'mine'}],
+ mine:A=>({title:'My Thought Toolkit',items:[['My usual traps',list(A.traps)],['Old thought',A.thought],['Could version',A.could&&A.could!==A.thought?A.could:''],['My truer thought',A.truer]]})},
+
+{id:'cycle',title:'Reverse the Cycle of Depression',topic:'Mood',mins:7,blurb:'See the loop that keeps depression going, and take one small step to turn it around.',steps:[
+ {s:0,t:'learn',h:'Depression is a loop',fig:()=>`<div class="cyc">${cycleSVG(DEP,false,'l')}</div>`,body:'<p>When we feel down, we feel tired. When we feel tired, we stop doing things.</p><p>When we stop, things pile up. Then come thoughts like "What\'s the point?" and feelings of guilt. That makes us feel even worse, and the loop keeps going.</p><p>The good news: <b>every part of the loop is a place to step in.</b> The easiest place to start is with what you do.</p>'},
+ {s:1,t:'custom',run:loopMap},
+ {s:2,t:'reflect',qs:[['used','What did you used to enjoy, or care about, that you\'ve stopped doing?',['Cooking','Church','Seeing friends','Gardening','Walks']],['ifnot','If depression wasn\'t in charge today, what is one thing you would do?',['Call my sister','Go outside','Clean one corner']]]},
+ {s:3,t:'custom',run:loopFlip},
+ {s:1,t:'sliders',h:'Check in',items:[['likely','How likely are you to do your small action this week?','Not likely','For sure']],tip:'likely'},
+ {s:4,t:'mine'}],
+ mine:A=>{const l=A.loop||{};return{title:'My Turnaround Plan',items:[['My stuck loop',[l.feel,l.think,l.do,l.then].filter(Boolean).join(' → ')],['My small action',A.act],['I used to enjoy',A.used],['How likely',A.likely!=null?A.likely+' out of 10':'']]}}},
+{id:'gate',title:'The Pain Gate',topic:'Pain',mins:6,blurb:'Learn what opens and closes your pain gate, and make your own list.',steps:[
+ {s:0,t:'learn',h:'Pain has a gate',body:'<p>We used to think pain was like a wire: hurt here, pain there. Now we know pain passes through a <b>gate</b> on its way to the brain.</p><p>Some things open the gate, so more pain gets through. Stress, poor sleep and fear of moving are big ones.</p><p>Other things close the gate: relaxing, pleasure, gentle movement, and time with people. You have more control than you might think.</p>'},
+ {s:1,t:'sliders',h:'Check in',items:[['pain','How much pain today?','None','Worst ever'],['way','How much does pain get in the way of life?','Not at all','Completely']]},
+ {s:3,t:'custom',run:gateTry},
+ {s:2,t:'reflect',qs:[['most','What opens your gate the most?',['Stress at home','Bad nights','Worrying about the future']],['add','Which gate-closer could you add this week?',['A 10-minute walk','Call my friend','Breathing before bed']]]},
+ {s:4,t:'mine'}],
+ mine:A=>({title:'My Pain Gate List',items:[['Pain today',A.pain!=null?A.pain+' out of 10':''],['Opens my gate',list(A.open)],['Closes my gate',list(A.close)],['Opens it most',A.most],['This week I will add',A.add]]})},
+
+{id:'ground',title:'Grounding 5-4-3-2-1',topic:'Pain',mins:4,blurb:'Pull your mind out of pain or worry and back to right now.',steps:[
+ {s:0,t:'learn',h:'Come back to right here, right now',body:'<p>Pain and stress can pull your attention like a whirlpool. Everything else fades away.</p><p>Grounding pulls your attention back to the world around you, using your 5 senses. It helps when you feel overwhelmed, numb, or stuck.</p><p>The pain may still be there. But it is not the only thing there.</p>'},
+ {s:1,t:'sliders',h:'Before you start',items:[['before','How stuck or overwhelmed do you feel?','Not at all','Very much']]},
+ {s:3,t:'custom',run:groundTry},
+ {s:1,t:'sliders',h:'After',items:[['after','How stuck or overwhelmed do you feel now?','Not at all','Very much']],cmp:['before','after']},
+ {s:4,t:'pick',id:'when',h:'When could grounding help you?',groups:[['',WHEN]]},
+ {s:4,t:'mine'}],
+ mine:A=>({title:'My Grounding Plan',items:[['Before and after',A.before!=null&&A.after!=null?`${A.before} → ${A.after}`:''],['I will use it',list(A.when)]]})},
+
+{id:'goal',title:'My SMART Goal',topic:'Goals',mins:5,blurb:'Turn a big goal into a small step you can really do this week.',steps:[
+ {s:0,t:'learn',h:'Big goals get done in small steps',body:'<p>"Get healthy" is too big. It is hard to start and hard to know when you are done.</p><p>A <b>SMART</b> goal is: <b>S</b>pecific (what exactly), <b>M</b>easurable (how much), <b>A</b>ttainable (small enough to do), <b>R</b>elevant (it matters to you), and <b>T</b>imed (when).</p><p>Small wins build big change.</p>'},
+ {s:3,t:'custom',run:smartTry},
+ {s:2,t:'reflect',qs:[['why','Why does this goal matter to you?',['To play with my grandkids','To feel stronger','For my family','To feel more in control']]]},
+ {s:1,t:'sliders',h:'How sure are you?',items:[['conf','How sure are you that you can do this?','Not sure','Totally sure']],tip:'conf'},
+ {s:4,t:'mine'}],
+ mine:A=>({title:'My Goal',items:[['My goal',goalText(A)],['Why it matters',A.why],['How sure I am',A.conf!=null?A.conf+' out of 10':'']]})}
+];
+const SOON=['Window of Tolerance','Fight, Flight, Freeze','Muscle Relaxation','Values Compass','Drop the Rope','Wise Mind','Self-Compassion','Sleep Wind-Down','Pain Pacing','Craving Plan (4 Ds)','Problem-Solving','Blood Pressure and Stress','Four Horsemen'];
+const FOCUS=[['Handle stress','Stress'],['Worry less','Thinking'],['Feel less down','Mood'],['Handle pain','Pain'],['Sleep better','Stress'],['Change a habit','Goals'],['Care for my health','Goals']];
+
+/* ---------- views ---------- */
+let filter='All';
+function toolCard(t){const fav=S.fav.includes(t.id),sug=FOCUS.some(f=>S.focus.includes(f[0])&&f[1]===t.topic);
+ return `<article class="tool"><div class="cv">${cover(t.id)}</div><button class="heart" data-fav="${t.id}" aria-pressed="${fav}" aria-label="Save ${t.title} to favorites">${HEART}</button>${sug?'<span class="sug">Fits your plan</span>':''}<span class="tag ${t.topic}">${t.topic} · ${t.mins} min</span><h3>${t.title}</h3><p style="margin:0">${t.blurb}</p><div class="row go"><button class="btn" data-open="${t.id}">Start</button><button class="btn ghost" data-handout="${t.id}">${ic('file-text',18)} Handout</button></div></article>`}
+function renderExplore(){
+ $('#filters').innerHTML=['All','Stress','Mood','Thinking','Pain','Goals'].map(f=>`<button class="chip" data-f="${f}" aria-pressed="${f===filter}">${f}</button>`).join('');
+ $('#toolGrid').innerHTML=T.filter(t=>filter==='All'||t.topic===filter).map(toolCard).join('');
+ $('#hgrid').innerHTML=T.map(t=>`<button data-open="${t.id}" style="--c:${TONE[t.topic]}" aria-label="${t.title}">${ic(TI[t.id],26)}<small>${t.title.replace('Reverse the Cycle of ','').replace('My ','')}</small></button>`).join('');
+ $('#soon').innerHTML=SOON.map(s=>`<span>${s}</span>`).join('');
+}
+function cardHTML(id,del){const c=S.cards[id];if(!c)return'';return `<div class="pcard"><h4>${mini(id)}${esc(c.title)}</h4><div class="pb"><dl>${c.items.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl><div class="row" style="margin-top:12px"><button class="btn ghost" data-copy="${id}">Copy to share</button><button class="btn ghost" data-open="${id}">Open</button>${del?`<button class="btn ghost" data-del="${id}">Remove</button>`:''}</div></div></div>`}
+function todayItems(){const d=dIdx(new Date());return S.sched.filter(s=>s.days.includes(d)).sort((a,b)=>a.slot-b.slot)}
+function renderPlan(){
+ $('#focus').innerHTML=FOCUS.map(f=>`<button class="chip" data-focus="${f[0]}" aria-pressed="${S.focus.includes(f[0])}">${f[0]}</button>`).join('');
+ $('#why').value=S.why||'';
+ const k=dk(new Date()),it=todayItems();
+ $('#today').innerHTML=it.length?`<ul>${it.map(s=>{const t=T.find(x=>x.id===s.ws),d=!!S.done[k+'|'+s.id];return `<li><span><b>${SLOTS[s.slot]}</b> · ${t.title}${s.routine?` <span class="muted small">(${esc(s.routine)})</span>`:''}</span><span class="row"><button class="btn ghost" data-open="${t.id}">Start</button><button class="done-b" data-done="${s.id}" aria-pressed="${d}" aria-label="Mark done">✓</button></span></li>`}).join('')}</ul>`:'<p class="muted">Nothing planned for today. Add a tool to your week at the end of any worksheet.</p>';
+ const f=T.filter(t=>S.fav.includes(t.id));
+ $('#favs').innerHTML=f.length?`<div class="row">${f.map(t=>`<button class="btn ghost" data-open="${t.id}">${t.title} · ${t.mins} min</button>`).join('')}</div>`:'<p class="muted">Tap the heart on any tool to save it here.</p>';
+ const ids=Object.keys(S.cards);$('#mycards').innerHTML=ids.length?ids.map(i=>cardHTML(i,1)).join(''):'<p class="muted">Finish a worksheet to make your first card.</p>';
+}
+function renderWeek(){
+ const now=new Date(),mon=new Date(now);mon.setDate(now.getDate()-dIdx(now));const ti=dIdx(now),sn=slotNow();
+ const dates=DAYS.map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return d});
+ $('#week').innerHTML=`<thead><tr><th class="slot"></th>${dates.map((d,i)=>`<th class="${i===ti?'now':''}">${DAYS[i]}<br>${d.getDate()}</th>`).join('')}</tr></thead><tbody>${SLOTS.map((sl,si)=>`<tr><td class="slot">${sl}</td>${dates.map((d,di)=>`<td class="${di===ti&&si===sn?'now':''}">${S.sched.filter(s=>s.slot===si&&s.days.includes(di)).map(s=>{const t=T.find(x=>x.id===s.ws),dn=S.done[dk(d)+'|'+s.id];return `<button class="ev${dn?' d':''}" data-open="${t.id}">${dn?'✓ ':''}${t.title}</button>`}).join('')}</td>`).join('')}</tr>`).join('')}</tbody>`;
+ $('#schedList').innerHTML=S.sched.length?`<ul>${S.sched.map(s=>{const t=T.find(x=>x.id===s.ws);return `<li><span><b>${t.title}</b> · ${s.days.map(d=>DAYS[d]).join(', ')} · ${SLOTS[s.slot]}${s.routine?` · ${esc(s.routine)}`:''}</span><button class="btn ghost" data-unsched="${s.id}">Remove</button></li>`}).join('')}</ul>`:'<p class="muted">No tools scheduled yet.</p>';
+}
+function renderHelp(){const ids=Object.keys(S.cards);$('#helpCards').innerHTML=ids.length?ids.map(i=>cardHTML(i,0)).join(''):'<p class="muted">Your breathing, grounding and stress plans will show here once you make them.</p>'}
+
+/* ---------- worksheet engine ---------- */
+let cur=null,si=0;
+function openTool(id){cur=T.find(t=>t.id===id);if(!cur)return;si=0;S.ans[id]=S.ans[id]||{};if(location.hash==='#tool-'+id)route();else location.hash='tool-'+id}
+function renderTool(){
+ const t=cur,st=t.steps[si],A=S.ans[t.id];
+ $('#wsTitle').textContent=t.title;$('#wsMeta').textContent=`Step ${si+1} of ${t.steps.length} · about ${t.mins} min`;
+ $('#steps').innerHTML=STAGES.map((n,i)=>`<span class="${i===st.s?'on':i<st.s?'past':''}"><i></i>${n}</span>`).join('');
+ const el=$('#stage');
+ if(st.t==='learn'){el.innerHTML=`<div class="qh"><h3>${st.h}</h3><span class="row"><button class="btn ghost sm" data-handout="${t.id}">${ic('file-text',18)} Handout</button><button class="say" data-say aria-label="Read aloud">${SPK}</button></span></div><div class="learn"><div>${st.body}${H[t.id]?`<p class="key"><b>The key idea:</b> ${H[t.id].key}</p>`:''}</div><div class="fig dg">${DIAG[t.id]()}</div></div>`;el.querySelector('[data-say]').onclick=()=>say(st.h+'. '+el.querySelector('.learn>div').textContent)}
+ else if(st.t==='sliders'){el.innerHTML=`<h3>${st.h}</h3>${st.items.map(([k,q,lo,hi])=>`<div class="sl"><div class="qh"><b>${q}</b><button class="say" data-q="${esc(q)}" aria-label="Read aloud">${SPK}</button></div><div class="val" id="v-${k}">${A[k]??'–'}</div><input type="range" min="0" max="10" value="${A[k]??5}" data-k="${k}" aria-label="${esc(q)}"><div class="ends"><span>0 ${lo}</span><span>10 ${hi}</span></div></div>`).join('')}<p class="delta" id="dl"></p>`;
+  const up=()=>{let m='';if(st.cmp&&A[st.cmp[0]]!=null&&A[st.cmp[1]]!=null){const d=A[st.cmp[0]]-A[st.cmp[1]];m=d>0?`Down ${d} point${d>1?'s':''} from before. Your body noticed.`:d===0?'Same as before. That\'s OK, skills get stronger with practice.':'A bit higher than before. That happens. Try again later, or try grounding.'}
+   if(st.tip&&A[st.tip]!=null)m=A[st.tip]<7?'Tip: go back and pick something even smaller, until you feel 7 or more.':'Great. A step you believe in is a step you can take.';el.querySelector('#dl').textContent=m};
+  el.querySelectorAll('[data-k]').forEach(r=>{r.oninput=()=>{A[r.dataset.k]=+r.value;el.querySelector('#v-'+r.dataset.k).textContent=r.value;save();up()}});up()}
+ else if(st.t==='pick'){const sel=A[st.id]=A[st.id]||[];el.innerHTML=`<div class="qh"><h3>${st.h}</h3><button class="say" data-q="${esc(st.h)}" aria-label="Read aloud">${SPK}</button></div><p class="small muted">Tap all that fit. Tap again to undo.</p>${st.groups.map(([g,o])=>`<div class="grp">${g?`<b>${g}</b>`:''}<div class="row">${o.map(x=>`<button class="chip" data-p="${esc(x)}" aria-pressed="${sel.includes(x)}">${esc(x)}</button>`).join('')}</div></div>`).join('')}`;
+  el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const v=b.dataset.p,on=!A[st.id].includes(v);A[st.id]=on?[...A[st.id],v]:A[st.id].filter(x=>x!==v);b.setAttribute('aria-pressed',on);save()})}
+ else if(st.t==='reflect'){el.innerHTML=`<h3>Take a moment to reflect</h3><p class="small muted">There are no wrong answers. A few words is enough. Tap an example to use it.</p>${st.qs.map(([k,q,ex])=>`<div class="qh" style="margin-top:14px"><label for="r-${k}"><b>${q}</b></label><button class="say" data-q="${esc(q)}" aria-label="Read aloud">${SPK}</button></div><textarea id="r-${k}" data-r="${k}">${esc(A[k]||'')}</textarea><div class="row ex">${ex.map(e=>`<button class="chip" data-ex="${k}" data-v="${esc(e)}">${esc(e)}</button>`).join('')}</div>`).join('')}`;
+  el.querySelectorAll('[data-r]').forEach(x=>x.oninput=()=>{A[x.dataset.r]=x.value;save()});
+  el.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const ta=el.querySelector('#r-'+b.dataset.ex);ta.value=b.dataset.v;A[b.dataset.ex]=b.dataset.v;save()})}
+ else if(st.t==='custom'){st.run(el,A)}
+ else if(st.t==='mine'){const c=t.mine(A);c.items=c.items.filter(i=>i[1]);const sc=S.sched.find(s=>s.ws===t.id);const days=sc?sc.days:[],slot=sc?sc.slot:(A.slot??0);
+  el.innerHTML=`<h3>Here's your card</h3><div class="learn" style="align-items:start"><div class="pcard"><h4>${mini(t.id)}${esc(c.title)}</h4><div class="pb"><dl>${c.items.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')||'<dd class="muted">Go back and add a few answers to fill your card.</dd>'}</dl></div></div>
+  <div><div class="row"><button class="btn" id="saveC">Save to my plan</button><button class="chip" id="favC" aria-pressed="${S.fav.includes(t.id)}">${HEART} Favorite</button></div>
+  <h3 style="margin-top:20px">Add to my week</h3><div class="grp"><b>Which days?</b><div class="row">${DAYS.map((d,i)=>`<button class="chip" data-d="${i}" aria-pressed="${days.includes(i)}">${d}</button>`).join('')}</div></div>
+  <div class="grp"><b>What time of day?</b><div class="row">${SLOTS.map((s,i)=>`<button class="chip" data-sl="${i}" aria-pressed="${slot==i}">${s}</button>`).join('')}</div></div>
+  <div class="grp"><label for="rt"><b>Link it to something you already do (optional)</b></label><select class="txt" id="rt"><option value="">Choose…</option>${['After breakfast','When I take my pills','After brushing my teeth','Before bed','On my lunch break'].map(o=>`<option ${sc&&sc.routine===o?'selected':''}>${o}</option>`).join('')}</select></div>
+  <button class="btn coral" id="schedC">Add to my week</button><p style="margin-top:18px"><button class="btn ghost" data-handout="${t.id}">${ic('printer',18)} View my printable handout</button></p></div></div>`;
+  let dd=[...days],ss=slot;
+  el.querySelector('#saveC').onclick=()=>{S.cards[t.id]=c;save();toast('Saved to My plan')};
+  el.querySelector('#favC').onclick=e=>{toggleFav(t.id);e.currentTarget.setAttribute('aria-pressed',S.fav.includes(t.id))};
+  el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const i=+b.dataset.d;dd=dd.includes(i)?dd.filter(x=>x!==i):[...dd,i].sort();b.setAttribute('aria-pressed',dd.includes(i))});
+  el.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{ss=+b.dataset.sl;el.querySelectorAll('[data-sl]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  el.querySelector('#schedC').onclick=()=>{if(!dd.length){toast('Pick at least one day');return}S.sched=S.sched.filter(s=>s.ws!==t.id);S.sched.push({id:t.id+'-'+Date.now(),ws:t.id,days:dd,slot:ss,routine:el.querySelector('#rt').value});if(!S.cards[t.id])S.cards[t.id]=c;save();toast('Added to your week');checkRemind()}}
+ el.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>say(b.dataset.q));
+ $('#prev').style.visibility=si?'visible':'hidden';
+ $('#next').textContent=si===t.steps.length-1?'Finish':'Next';
+}
+function toggleFav(id){S.fav=S.fav.includes(id)?S.fav.filter(x=>x!==id):[...S.fav,id];save();toast(S.fav.includes(id)?'Added to favorites':'Removed from favorites')}
+
+/* ---------- routing, reminders, events ---------- */
+function route(){
+ let h=location.hash.slice(1)||'explore';
+ if(h.startsWith('tool-')){const id=h.slice(5);if(!cur||cur.id!==id){cur=T.find(t=>t.id===id);si=0;if(cur)S.ans[id]=S.ans[id]||{}}if(!cur)h='explore'}
+ let hid=null;if(h.startsWith('handout-')){hid=h.slice(8);if(!H[hid])h='explore'}
+ const v=h.startsWith('tool-')?'tool':h.startsWith('handout-')?'handout':h;
+ document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+ if(!document.querySelector('.view.on')){$('#v-explore').classList.add('on')}
+ document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v)||a.removeAttribute('aria-current'));
+ document.querySelectorAll('#nav a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(v==='explore')renderExplore();if(v==='plan')renderPlan();if(v==='calendar')renderWeek();if(v==='help-now')renderHelp();if(v==='tool')renderTool();if(v==='handout')renderHandout(hid);
+ window.scrollTo(0,0);
+}
+let snoozed=false,remindTool=null;
+function checkRemind(){
+ if(snoozed){$('#remind').classList.remove('on');return}
+ const k=dk(new Date()),sn=slotNow(),due=todayItems().find(s=>s.slot<=sn&&!S.done[k+'|'+s.id]);
+ if(!due){$('#remind').classList.remove('on');return}
+ const t=T.find(x=>x.id===due.ws);remindTool=t.id;
+ $('#remindTxt').textContent=`Time for ${t.title} (${t.mins} min)${due.routine?', '+due.routine.toLowerCase():''}.`;$('#remind').classList.add('on');
+}
+$('#remindGo').onclick=()=>{snoozed=true;checkRemind();openTool(remindTool)};
+$('#remindLater').onclick=()=>{snoozed=true;checkRemind();setTimeout(()=>{snoozed=false;checkRemind()},30*60000)};
+$('#prev').onclick=()=>{if(si>0){si--;renderTool();window.scrollTo(0,0)}};
+$('#next').onclick=()=>{if(si<cur.steps.length-1){si++;renderTool();window.scrollTo(0,0)}else{if(!S.cards[cur.id]){const c=cur.mine(S.ans[cur.id]);c.items=c.items.filter(i=>i[1]);S.cards[cur.id]=c;save()}toast('Nice work. Your card is in My plan.');cur=null;location.hash='plan'}};
+$('#backAll').onclick=()=>{location.hash='explore'};
+let lastHash='#explore';$('#hBack').onclick=()=>{location.hash=lastHash&&!lastHash.startsWith('#handout')?lastHash.slice(1):'explore'};
+$('#hPrint').onclick=()=>{try{window.print()}catch(e){toast('Printing is not available here. It works on the installed app.')}};
+$('#why').oninput=e=>{S.why=e.target.value;save()};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.open){openTool(b.dataset.open);return}
+ if(b.dataset.handout){lastHash=location.hash;location.hash='handout-'+b.dataset.handout;return}
+ if(b.dataset.fav){toggleFav(b.dataset.fav);renderExplore();return}
+ if(b.dataset.f){filter=b.dataset.f;renderExplore();return}
+ if(b.dataset.focus){const f=b.dataset.focus;S.focus=S.focus.includes(f)?S.focus.filter(x=>x!==f):[...S.focus,f].slice(-2);save();renderPlan();return}
+ if(b.dataset.done){const key=dk(new Date())+'|'+b.dataset.done;S.done[key]=!S.done[key];save();renderPlan();checkRemind();if(S.done[key])toast('Done. Well done for showing up.');return}
+ if(b.dataset.del){delete S.cards[b.dataset.del];save();renderPlan();return}
+ if(b.dataset.unsched){S.sched=S.sched.filter(s=>s.id!==b.dataset.unsched);save();renderWeek();checkRemind();return}
+ if(b.dataset.copy){const c=S.cards[b.dataset.copy];const txt=c.title+'\n'+c.items.map(([k,v])=>k+': '+v).join('\n');try{navigator.clipboard.writeText(txt).then(()=>toast('Copied. Paste it in a message to your care team.'),()=>toast('Copy is not available here'))}catch(err){toast('Copy is not available here')}}
+});
+addEventListener('hashchange',route);
+route();checkRemind();setInterval(checkRemind,60000);
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;const s=$('#install');s.innerHTML='<button class="btn" id="inst" style="margin:0 0 12px">Install MindTools on this device</button><br>';$('#inst').onclick=()=>{deferred.prompt();deferred=null;s.innerHTML=''}});
+}
+</script>
+</body>
+</html>
