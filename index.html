@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MindTools</title>
+<meta name="claude:search" content="MindTools is a patient-facing skills app for integrated behavioral health in primary care. People explore interactive worksheets on stress, breathing, thinking traps, pain, grounding and goal setting, each moving through learn, notice, reflect, try and make-it-mine steps. They save personal cards, favorite tools and schedule practice on a weekly calendar with in-app reminders. Plain-language, read-aloud design in calm blue and coral, like a pocket deck of therapy cards.">
+<meta name="theme-color" content="#163d68">
+<meta name="description" content="MindTools: interactive health psychology skills and worksheets. Healthy Minds, Healthy Bodies, Healthy Communities.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MindTools">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, calm, plain words; a coach, never a test.
+   IDEA: a pocket deck of therapy cards from the clinic, turned into cards you can work in.
+   PICTURE: each worksheet's working tool (gate, breathing square, trap cards) is the picture.
+   COLOUR and TYPE: clinic blue dominant, soft sky support, coral accent; Atkinson Hyperlegible for reading, Lexend titles.
+   LAYOUT: one calm column up to 920px; blue header band; tabs wrap on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1620);--ink:light-dark(#14202e,#e6edf5);--mute:light-dark(#51606f,#a3b3c4);--blue:light-dark(#1d4f86,#86b8ee);--blueD:light-dark(#163d68,#0b2742);--sky:light-dark(#e7f0fb,#15263a);--card:light-dark(#f5f8fc,#132131);--line:light-dark(#d3dce6,#2a3b4f);--coral:light-dark(#c94a2b,#ff8f6f);--coralBg:light-dark(#fdece7,#3a1d16);--ok:light-dark(#1d6e8a,#79c9e4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;font-weight:600;line-height:1.15;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(26px,4vw,34px)}h3{font-size:20px}
+.wrap{max-width:920px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.btn{min-height:46px;padding:10px 18px;border-radius:12px;border:2px solid var(--blue);background:var(--blue);color:var(--bg);font-weight:700}
+.btn.ghost{background:transparent;color:var(--blue)}
+.btn.coral{background:var(--coral);border-color:var(--coral);color:#fff}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg);font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.muted{color:var(--mute)}.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blueD);color:#fff}
+.top .wrap{padding-block:18px 0}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{flex:none}
+.brand b{font-family:Lexend,sans-serif;font-size:26px;font-weight:600}
+.brand span{display:block;font-size:15px;opacity:.85}
+nav{display:flex;flex-wrap:wrap;gap:4px;margin-top:14px}
+nav a{color:#fff;text-decoration:none;font-weight:700;padding:12px 16px;border-radius:12px 12px 0 0;min-height:46px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+nav a.help{margin-inline-start:auto;background:var(--coral);border-radius:12px;margin-bottom:6px;padding:10px 16px}
+.remind{display:none;background:var(--coralBg);border-bottom:2px solid var(--coral)}
+.remind.on{display:block}
+.remind .wrap{padding-block:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+</style>
+<header class="top">
+ <div class="wrap">
+  <div class="brand">
+   <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#fff" opacity=".14"/><circle cx="22" cy="22" r="13" stroke="#fff" stroke-width="3.2" fill="none"/><path d="M6 23h9l3-7 5 13 3-6h12" stroke="#ff9a7c" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   <div><b>MindTools</b><span>Healthy Minds, Healthy Bodies, Healthy Communities</span></div>
+  </div>
+  <nav id="nav">
+   <a href="#explore" data-v="explore">Explore tools</a>
+   <a href="#plan" data-v="plan">My plan</a>
+   <a href="#calendar" data-v="calendar">My week</a>
+   <a href="#help-now" data-v="help-now" class="help">Help now</a>
+  </nav>
+ </div>
+</header>
+<div class="remind" id="remind" role="status"><div class="wrap"><span id="remindTxt"></span><span class="row"><button class="btn coral" id="remindGo">Start now</button><button class="btn ghost" id="remindLater">Later</button></span></div></div>
+
+<style>
+main{padding-block:28px 60px}
+.view{display:none}.view.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:18px}
+.tool{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px;position:relative}
+.tool h3{margin:0;padding-inline-end:44px}
+.tool .ic{width:52px;height:52px;border-radius:14px;background:var(--sky);display:grid;place-items:center;color:var(--blue)}
+.tool .meta{font-size:14px;color:var(--mute);font-weight:700}
+.tool .go{margin-top:auto}
+.heart{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--mute);display:grid;place-items:center}
+.heart[aria-pressed=true]{color:var(--coral)}
+.sug{display:inline-block;background:var(--coralBg);color:var(--coral);font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;width:max-content}
+.soon{margin-top:34px;padding:18px;border:2px dashed var(--line);border-radius:18px}
+.soon .row span{background:var(--sky);padding:6px 12px;border-radius:999px;font-size:15px}
+</style>
+<main class="wrap">
+<section class="view" id="v-explore">
+ <h2>Explore tools</h2>
+ <p class="muted">Pick anything that looks helpful. Each tool takes a few minutes. You can stop any time.</p>
+ <div class="row" id="filters" role="group" aria-label="Filter tools"></div>
+ <div class="grid" id="toolGrid"></div>
+ <div class="soon">
+  <h3>More tools from the clinic toolkit, coming next</h3>
+  <div class="row" id="soon"></div>
+ </div>
+</section>
+
+<style>
+.panel{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px;margin-top:18px}
+.today li{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.today ul{list-style:none;margin:0;padding:0}
+.done-b{width:46px;height:46px;border-radius:50%;border:2px solid var(--blue);background:transparent;color:var(--blue);font-weight:700}
+.done-b[aria-pressed=true]{background:var(--blue);color:var(--bg)}
+.pcard{background:var(--bg);border:2px solid var(--blue);border-radius:16px;padding:16px;position:relative}
+.pcard h4{font-family:Lexend,sans-serif;margin:0 0 8px;font-size:18px;color:var(--blue)}
+.pcard dl{margin:0}.pcard dt{font-weight:700;font-size:14px;color:var(--mute);margin-top:8px}.pcard dd{margin:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.why{width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+</style>
+<section class="view" id="v-plan">
+ <h2>My plan</h2>
+ <p class="muted">This is yours. Change it any time.</p>
+ <div class="panel">
+  <h3>What do I want help with?</h3>
+  <p class="small muted">Pick 1 or 2. We'll point you to tools that fit.</p>
+  <div class="row" id="focus"></div>
+  <h3 style="margin-top:18px">Why does this matter to me?</h3>
+  <input class="why" id="why" placeholder="For example: to play with my grandkids">
+ </div>
+ <div class="panel today"><h3>Today</h3><div id="today"></div></div>
+ <div class="panel"><h3>My favorite tools</h3><div id="favs"></div></div>
+ <div class="panel"><h3>My cards</h3><p class="small muted">Cards you made in the worksheets. Share them with your care team at your next visit.</p><div class="cards" id="mycards"></div></div>
+</section>
+
+<style>
+.wk{width:100%;border-collapse:separate;border-spacing:4px;table-layout:fixed}
+.wk th{font-size:14px;color:var(--mute);padding:6px 2px}
+.wk th.now{color:var(--coral)}
+.wk td{background:var(--card);border-radius:10px;vertical-align:top;padding:4px;height:64px}
+.wk td.now{outline:2px solid var(--coral)}
+.wk .slot{font-weight:700;font-size:14px;text-align:start;background:none;width:84px}
+.ev{display:block;width:100%;text-align:start;border:0;border-radius:8px;background:var(--sky);color:var(--blue);font-weight:700;font-size:13px;padding:5px 6px;margin-bottom:3px;min-height:32px;overflow-wrap:anywhere}
+.ev.d{background:var(--blue);color:var(--bg)}
+.sched li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sched ul{list-style:none;margin:0;padding:0}
+@media(max-width:600px){.wk .slot{width:58px;font-size:12px}.wk th{font-size:12px}.ev{font-size:11px;padding:3px}}
+</style>
+<section class="view" id="v-calendar">
+ <h2>My week</h2>
+ <p class="muted">Tap a tool to start it. Add tools to your week from the last step of any worksheet.</p>
+ <div class="scroll"><table class="wk" id="week"></table></div>
+ <div class="panel sched"><h3>My schedule</h3><div id="schedList"></div>
+ <p class="small muted">Reminders show at the top of this page while it's open. A phone app version would also send notifications.</p></div>
+</section>
+
+<style>
+.crisis{background:var(--coralBg);border:2px solid var(--coral);border-radius:18px;padding:20px}
+.crisis a{color:var(--coral);font-weight:700}
+.big{font-size:22px;font-weight:700;font-family:Lexend,sans-serif}
+.lines{display:grid;gap:14px;margin-top:10px}
+</style>
+<section class="view" id="v-help-now">
+ <h2>Help now</h2>
+ <div class="crisis">
+  <div class="lines">
+   <div><div class="big">In danger right now? Call <a href="tel:911">911</a></div></div>
+   <div><div class="big">Thinking about hurting yourself? Call or text <a href="tel:988">988</a></div><span class="small">988 Suicide &amp; Crisis Lifeline, 24/7, free</span></div>
+   <div><div class="big">Rather text? Text HOME to 741741</div><span class="small">Crisis Text Line</span></div>
+  </div>
+ </div>
+ <div class="panel"><h3>Calm down fast</h3><div class="row"><button class="btn" data-open="breath">Square breathing, 2 min</button><button class="btn" data-open="ground">Grounding 5-4-3-2-1</button></div></div>
+ <div class="panel"><h3>My saved plans</h3><div class="cards" id="helpCards"></div></div>
+</section>
+
+<style>
+.ws-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.steps{display:flex;gap:6px;margin:16px 0 22px;flex-wrap:wrap}
+.steps span{flex:1 1 90px;text-align:center;font-size:13px;font-weight:700;padding:8px 4px;border-radius:10px;background:var(--card);color:var(--mute);border:2px solid transparent}
+.steps span.on{border-color:var(--blue);color:var(--blue);background:var(--sky)}
+.steps span.past{color:var(--blue)}
+.stage{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,30px);min-height:320px}
+.qh{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.say{flex:none;width:46px;height:46px;border-radius:50%;border:2px solid var(--blue);background:var(--bg);color:var(--blue);display:grid;place-items:center}
+.learn{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:center}
+.learn p{margin:0 0 .7em;max-width:60ch}
+@media(max-width:700px){.learn{grid-template-columns:1fr}}
+.sl{margin:18px 0}
+.sl input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+.sl .val{font-family:Lexend,sans-serif;font-size:44px;color:var(--blue);line-height:1}
+.sl .ends{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);font-weight:700}
+.grp{margin:14px 0}.grp b{display:block;margin-bottom:6px}
+textarea{width:100%;min-height:80px;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);resize:vertical}
+.ex{margin:8px 0 18px}.ex .chip{font-weight:400;border-style:dashed;min-height:40px}
+.navb{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.delta{margin-top:10px;font-weight:700;color:var(--ok)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .3s}
+.toast.on{opacity:1}
+.fig svg{width:100%;height:auto;display:block}
+.traps{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.trap{flex:0 0 min(300px,82%);scroll-snap-align:start;background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.trap.me{border-color:var(--coral)}
+.trap .eg{font-style:italic;color:var(--mute)}
+.out{background:var(--bg);border:2px solid var(--blue);border-radius:14px;padding:14px;font-size:20px;font-weight:700;color:var(--blue);min-height:56px}
+.txt{width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+.gr{display:grid;gap:12px}
+.gr .r{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center}
+@media(max-width:600px){.gr .r{grid-template-columns:1fr}}
+.dot{width:40px;height:40px;border-radius:50%;border:2px solid var(--blue);background:var(--bg)}
+.dot.f{background:var(--blue)}
+.belly{width:120px;height:120px;border-radius:50%;background:var(--sky);border:3px solid var(--blue);margin:16px auto;transform:scale(1)}
+</style>
+<section class="view" id="v-tool">
+ <div class="ws-top"><button class="btn ghost" id="backAll">All tools</button><span class="muted small" id="wsMeta"></span></div>
+ <h2 id="wsTitle" style="margin-top:14px"></h2>
+ <div class="steps" id="steps"></div>
+ <div class="stage" id="stage"></div>
+ <div class="navb"><button class="btn ghost" id="prev">Back</button><button class="btn" id="next">Next</button></div>
+</section>
+<p class="small muted" style="margin-top:40px"><span id="install"></span>Prototype. Worksheets adapted in plain language from the IHPTP Brief Health Psychology Treatment Tools. Your answers stay in this browser only. This is not a substitute for care from your team.</p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const KEY='mindtools.v1';
+let S={fav:[],cards:{},sched:[],done:{},ans:{},focus:[],why:''};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.9;speechSynthesis.speak(u)}catch(e){toast('Read-aloud is not available here')}};
+const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dIdx=d=>(d.getDay()+6)%7;
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const SLOTS=['Morning','Midday','Evening','Bedtime'];
+const slotNow=()=>{const h=new Date().getHours();return h<11?0:h<15?1:h<20?2:3};
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+const SPK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const HEART='<svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.2 5.3 3.1 1.7-1.9 3.1-3.1 5.3-3.1 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="currentColor"/></svg>';
+const IC={
+stress:'<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="15" cy="15" r="12"/><path d="M15 3v24M3 15h24"/><circle cx="15" cy="15" r="4.5" fill="currentColor"/></svg>',
+breath:'<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="5" width="20" height="20" rx="2"/><circle cx="5" cy="15" r="3.2" fill="currentColor"/></svg>',
+think:'<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 19a8 7 0 1 1 6 3l-5 4 1-5"/><path d="M11 13h9M11 17h6"/></svg>',
+gate:'<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 4v23M24 4v23M6 9h18M6 21h18"/><path d="M10 9l10 12" /></svg>',
+ground:'<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="15" cy="12" r="7"/><circle cx="15" cy="12" r="2.5" fill="currentColor"/><path d="M5 26h20"/></svg>',
+goal:'<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M8 27V4"/><path d="M8 5h15l-4 5 4 5H8" fill="currentColor" fill-opacity=".25"/></svg>'};
+const STAGES=['Learn','Notice','Reflect','Try','Make it mine'];
+
+/* ---------- worksheet figures and custom steps ---------- */
+const stressFig=()=>`<svg viewBox="0 0 300 300" role="img" aria-label="Stress in the center, touching body, mind, feelings and actions">
+<g font-family="Lexend,sans-serif" font-weight="600" font-size="20" text-anchor="middle">
+<path d="M150 150V20A130 130 0 0 0 20 150z" fill="#cfe0f4"/><path d="M150 150V20a130 130 0 0 1 130 130z" fill="#b8d1ee"/>
+<path d="M150 150H20a130 130 0 0 0 130 130z" fill="#f6d2c6"/><path d="M150 150h130a130 130 0 0 1-130 130z" fill="#e9b7a7"/>
+<text x="88" y="98" fill="#163d68">Body</text><text x="212" y="98" fill="#163d68">Mind</text>
+<text x="88" y="216" fill="#7a2a16">Feelings</text><text x="212" y="216" fill="#7a2a16">Actions</text>
+<circle cx="150" cy="150" r="44" fill="#1d4f86"/><text x="150" y="157" fill="#fff">Stress</text></g></svg>`;
+
+const mapFig=()=>`<svg viewBox="0 0 300 250" role="img" aria-label="Something happens, then a thought, a feeling, and an action, which loop back">
+<g font-family="Atkinson Hyperlegible,sans-serif" font-size="16" font-weight="700" text-anchor="middle">
+<rect x="90" y="8" width="120" height="44" rx="12" fill="#1d4f86"/><text x="150" y="36" fill="#fff">Something happens</text>
+<rect x="10" y="104" width="110" height="44" rx="12" fill="#cfe0f4"/><text x="65" y="132" fill="#163d68">Thought</text>
+<rect x="180" y="104" width="110" height="44" rx="12" fill="#f6d2c6"/><text x="235" y="132" fill="#7a2a16">Feeling</text>
+<rect x="95" y="196" width="110" height="44" rx="12" fill="#e9b7a7"/><text x="150" y="224" fill="#7a2a16">Action</text></g>
+<g stroke="#8aa1b8" stroke-width="3" fill="none" stroke-linecap="round"><path d="M120 54L80 100M122 126h54M232 150l-60 46M96 218C40 210 30 180 50 152"/></g></svg>`;
+
+function bellyTry(el){
+ el.innerHTML=`<h3>Try it: 3 slow belly breaths</h3><p>Put a hand on your belly. Breathe in as the circle grows. Breathe out slowly as it shrinks.</p><div class="belly" id="belly"></div><p class="big" style="text-align:center" id="bLab">Ready</p><div class="row" style="justify-content:center"><button class="btn" id="bGo">Start</button></div>`;
+ let n=0,tm;const b=el.querySelector('#belly'),lab=el.querySelector('#bLab');
+ const step=()=>{if(n>=3){lab.textContent='Nice work. Notice how you feel.';return}
+  b.style.transition='transform 4s ease-in-out';b.style.transform='scale(1.45)';lab.textContent='Breathe in…';
+  tm=setTimeout(()=>{b.style.transition='transform 6s ease-in-out';b.style.transform='scale(1)';lab.textContent='Breathe out slowly…';tm=setTimeout(()=>{n++;step()},6000)},4000)};
+ el.querySelector('#bGo').onclick=()=>{clearTimeout(tm);n=0;step()};
+}
+
+function squareTry(el,A){
+ A.count=A.count||4;
+ el.innerHTML=`<h3>Square breathing</h3><p>Follow the dot. In, hold, out, hold. If 4 seconds is too long, start with 2 or 3.</p>
+ <div class="row" role="group" aria-label="Seconds per side">${[2,3,4].map(c=>`<button class="chip" data-c="${c}" aria-pressed="${A.count==c}">${c} seconds</button>`).join('')}</div>
+ <div style="max-width:300px;margin:16px auto"><svg viewBox="0 0 240 240" id="sq" role="img" aria-label="Breathing square"><rect x="30" y="30" width="180" height="180" rx="8" fill="none" stroke="#8aa1b8" stroke-width="6"/>
+ <text x="120" y="20" text-anchor="middle" font-size="14" fill="currentColor">Hold</text><text x="120" y="232" text-anchor="middle" font-size="14" fill="currentColor">Hold</text>
+ <text x="12" y="124" font-size="14" fill="currentColor" transform="rotate(-90 12 124)" text-anchor="middle">In</text><text x="230" y="124" font-size="14" fill="currentColor" transform="rotate(90 230 124)" text-anchor="middle">Out</text>
+ <text id="sqT" x="120" y="118" text-anchor="middle" font-family="Lexend,sans-serif" font-size="24" fill="#c94a2b">Ready</text><text id="sqN" x="120" y="150" text-anchor="middle" font-family="Lexend,sans-serif" font-size="30" fill="currentColor"></text>
+ <circle id="sqD" cx="30" cy="210" r="13" fill="#c94a2b"/></svg></div>
+ <div class="row" style="justify-content:center"><button class="btn" id="sqGo">Start 4 rounds</button></div>`;
+ el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{A.count=+b.dataset.c;save();el.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+ const D=el.querySelector('#sqD'),T=el.querySelector('#sqT'),N=el.querySelector('#sqN');let raf,t0;
+ const P=[['Breathe in',(f)=>[30,210-180*f]],['Hold',(f)=>[30+180*f,30]],['Breathe out',(f)=>[210,30+180*f]],['Hold',(f)=>[210-180*f,210]]];
+ const run=ts=>{if(!t0)t0=ts;const sec=(ts-t0)/1000,c=A.count,side=Math.floor(sec/c),round=Math.floor(side/4);
+  if(round>=4){T.textContent='Done';N.textContent='';D.setAttribute('cx',30);D.setAttribute('cy',210);return}
+  const p=P[side%4],f=(sec%c)/c,[x,y]=p[1](f);D.setAttribute('cx',x);D.setAttribute('cy',y);T.textContent=p[0];N.textContent=Math.floor(sec%c)+1;raf=requestAnimationFrame(run)};
+ el.querySelector('#sqGo').onclick=()=>{cancelAnimationFrame(raf);t0=0;raf=requestAnimationFrame(run)};
+}
+
+const TRAPS=[['Should thinking','"I should be doing more." Shoulds make us feel like we already failed.','Try "could" instead.'],
+['Mind reading','"They think I\'m lazy." Guessing what others think.','Ask, or look for proof.'],
+['Fortune telling','"This will go badly." Guessing the future.','What else could happen?'],
+['Always or never','"I always mess up." One event feels forever.','Is it really always?'],
+['Labeling','"I\'m a failure." A whole person shrunk to one word.','You are more than one word.'],
+['Ignoring the good','"That doesn\'t count." Good things get thrown out.','Write down one good thing.'],
+['Making it bigger','"My chest is tight, something terrible is happening." A small thing feels huge.','What size is it really?'],
+['Feelings as facts','"I feel guilty, so I must be bad." A feeling is not proof.','What is the feeling pointing to?']];
+function trapsTry(el,A){
+ A.traps=A.traps||[];
+ el.innerHTML=`<h3>Which traps does your brain fall into?</h3><p>Swipe through. Tap "That's me" on any that sound familiar.</p>
+ <div class="traps" id="tr">${TRAPS.map((t,i)=>`<div class="trap${A.traps.includes(t[0])?' me':''}"><h3>${t[0]}</h3><div class="eg">${esc(t[1])}</div><div><b>Talk back:</b> ${esc(t[2])}</div><button class="chip" style="margin-top:auto" data-i="${i}" aria-pressed="${A.traps.includes(t[0])}">That's me</button></div>`).join('')}</div>
+ <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn ghost" id="tp" aria-label="Previous card">‹</button><button class="btn ghost" id="tn" aria-label="Next card">›</button></div>`;
+ const box=el.querySelector('#tr');
+ el.querySelector('#tp').onclick=()=>box.scrollBy({left:-box.clientWidth*.8,behavior:'smooth'});
+ el.querySelector('#tn').onclick=()=>box.scrollBy({left:box.clientWidth*.8,behavior:'smooth'});
+ box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const n=TRAPS[b.dataset.i][0],on=!A.traps.includes(n);A.traps=on?[...A.traps,n]:A.traps.filter(x=>x!==n);b.setAttribute('aria-pressed',on);b.closest('.trap').classList.toggle('me',on);save()});
+}
+const couldify=s=>s.replace(/\b(should|must|have to|has to|ought to|need to)\b/gi,'could').replace(/\balways\b/gi,'sometimes').replace(/\bnever\b/gi,'not yet');
+function couldTry(el,A){
+ el.innerHTML=`<h3>Try it: switch "should" to "could"</h3><p>Type a thought that bothers you. Watch what happens when "should" becomes "could."</p>
+ <input class="txt" id="th" value="${esc(A.thought||'I should be doing more')}"><p class="small muted" style="margin:10px 0 4px">New version</p><div class="out" id="ou"></div>
+ <h3 style="margin-top:22px">Check the thought</h3><p class="small muted">0 = not at all, 10 = completely</p>
+ ${[['tTrue','Is it true?'],['tKind','Is it kind?'],['tHelp','Is it helpful?']].map(([k,l])=>`<div class="sl"><div class="qh"><b>${l}</b><span class="val" style="font-size:28px" id="v${k}">${A[k]??5}</span></div><input type="range" min="0" max="10" value="${A[k]??5}" data-k="${k}" aria-label="${l}"></div>`).join('')}
+ <p class="delta" id="tkh"></p>`;
+ const th=el.querySelector('#th'),ou=el.querySelector('#ou'),tk=el.querySelector('#tkh');
+ const up=()=>{A.thought=th.value;A.could=couldify(th.value);ou.textContent=A.could||' ';const lo=['tTrue','tKind','tHelp'].some(k=>(A[k]??5)<7);tk.textContent=lo?'If a thought isn\'t true, kind AND helpful, there is a truer thought. You\'ll write one next.':'This thought passes the test.';save()};
+ th.oninput=up;el.querySelectorAll('[data-k]').forEach(r=>r.oninput=()=>{A[r.dataset.k]=+r.value;el.querySelector('#v'+r.dataset.k).textContent=r.value;up()});up();
+}
+
+const OPEN=['Stress','Poor sleep','Worry about pain','Sitting still too long','Feeling alone','Doing too much on good days','Feeling down'];
+const CLOSE=['Relaxing my body','Good sleep','Gentle movement','Something fun','Time with people','Focusing on something else','Pacing myself'];
+function gateTry(el,A){
+ A.open=A.open||[];A.close=A.close||[];
+ el.innerHTML=`<h3>Build your pain gate</h3><p>Tap what opens your gate and what closes it. Watch the gate change.</p>
+ <div class="learn"><div><div class="grp"><b>Opens my gate (more pain gets through)</b><div class="row">${OPEN.map(o=>`<button class="chip" data-o="${o}" aria-pressed="${A.open.includes(o)}">${o}</button>`).join('')}</div></div>
+ <div class="grp"><b>Closes my gate (less pain gets through)</b><div class="row">${CLOSE.map(o=>`<button class="chip" data-c="${o}" aria-pressed="${A.close.includes(o)}">${o}</button>`).join('')}</div></div></div>
+ <div class="fig" id="gf"></div></div>`;
+ const draw=()=>{const op=Math.max(.08,Math.min(.95,.5+.11*A.open.length-.11*A.close.length)),door=120*(1-op),pass=Math.round(op*5);
+  let arr='';for(let i=0;i<5;i++){const y=50+i*24;arr+=`<path d="M20 ${y}h${i<pass?250:110}" stroke="${i<pass?'#c94a2b':'#e9b7a7'}" stroke-width="5" stroke-linecap="round" ${i<pass?'marker-end="url(#ah)"':''}/>`}
+  el.querySelector('#gf').innerHTML=`<svg viewBox="0 0 320 210" role="img" aria-label="Pain gate ${Math.round(op*100)} percent open"><defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c94a2b"/></marker></defs>
+  <text x="20" y="28" font-size="14" font-weight="700" fill="currentColor">Pain signals</text><text x="300" y="28" text-anchor="end" font-size="14" font-weight="700" fill="currentColor">Brain</text>
+  ${arr}<rect x="138" y="36" width="8" height="128" fill="#1d4f86"/><rect x="174" y="36" width="8" height="128" fill="#1d4f86"/>
+  <rect x="146" y="40" width="28" height="${door.toFixed(0)}" fill="#1d4f86" opacity=".85" style="transition:height .4s"/>
+  <text x="160" y="196" text-anchor="middle" font-family="Lexend,sans-serif" font-size="17" fill="currentColor">Gate ${op>.66?'mostly open':op>.36?'half open':'mostly closed'}</text></svg>`};
+ el.querySelectorAll('[data-o],[data-c]').forEach(b=>b.onclick=()=>{const k=b.dataset.o?'open':'close',v=b.dataset.o||b.dataset.c,on=!A[k].includes(v);A[k]=on?[...A[k],v]:A[k].filter(x=>x!==v);b.setAttribute('aria-pressed',on);save();draw()});
+ draw();
+}
+
+const SENSES=[[5,'things you can see'],[4,'things you can feel'],[3,'things you can hear'],[2,'things you can smell'],[1,'thing you can taste']];
+function groundTry(el,A){
+ A.g=A.g||{};
+ el.innerHTML=`<h3>5-4-3-2-1</h3><p>Look around you. Tap a circle each time you find one. You can type what you found, or just tap.</p><div class="gr">${SENSES.map(([n,l],i)=>`<div class="r"><b>${n} ${l}</b><div><div class="row">${Array.from({length:n},(_,j)=>`<button class="dot${(A.g[i]||0)>j?' f':''}" data-i="${i}" data-j="${j}" aria-label="Found ${j+1} of ${n}"></button>`).join('')}</div><input class="txt" style="margin-top:6px" data-w="${i}" placeholder="Optional: what did you notice?" value="${esc(A['w'+i]||'')}"></div></div>`).join('')}</div><p class="delta" id="gd"></p>`;
+ const sum=()=>{const t=Object.values(A.g).reduce((a,b)=>a+b,0);el.querySelector('#gd').textContent=t>=15?'All 15 found. You are here, right now.':t+' of 15 found'};
+ el.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const i=b.dataset.i,j=+b.dataset.j;A.g[i]=(A.g[i]||0)>j?j:j+1;el.querySelectorAll(`[data-i="${i}"]`).forEach((d,k)=>d.classList.toggle('f',k<A.g[i]));save();sum()});
+ el.querySelectorAll('[data-w]').forEach(x=>x.oninput=()=>{A['w'+x.dataset.w]=x.value;save()});sum();
+}
+
+function smartTry(el,A){
+ const areas=['Move more','Sleep','Stress','Food','Pain','Medicine','People'];
+ el.innerHTML=`<h3>Build your goal, one piece at a time</h3>
+ <div class="grp"><b>1. What part of life? (Relevant)</b><div class="row">${areas.map(a=>`<button class="chip" data-a="${a}" aria-pressed="${A.area===a}">${a}</button>`).join('')}</div></div>
+ <div class="grp"><b>2. What exactly will you do? (Specific)</b><input class="txt" id="act" value="${esc(A.act||'')}" placeholder="For example: walk around my block"></div>
+ <div class="grp"><b>3. For how long? (Measurable)</b><div class="row">${[5,10,15,20,30].map(m=>`<button class="chip" data-m="${m}" aria-pressed="${A.mins==m}">${m} min</button>`).join('')}</div></div>
+ <div class="grp"><b>4. How many days a week? Start small. (Attainable)</b><div class="row">${[1,2,3,4,5,7].map(m=>`<button class="chip" data-n="${m}" aria-pressed="${A.days==m}">${m}</button>`).join('')}</div></div>
+ <div class="grp"><b>5. When? (Time)</b><div class="row">${SLOTS.map((s,i)=>`<button class="chip" data-s="${i}" aria-pressed="${A.slot==i}">${s}</button>`).join('')}</div></div>
+ <p class="small muted">My goal</p><div class="out" id="gs"></div>`;
+ const up=()=>{el.querySelector('#gs').textContent=goalText(A)||'Fill in the pieces above';save()};
+ const bind=(sel,key,num)=>{const dk=sel.slice(6,-1);el.querySelectorAll(sel).forEach(b=>b.onclick=()=>{A[key]=num?+b.dataset[dk]:b.dataset[dk];el.querySelectorAll(sel).forEach(x=>x.setAttribute('aria-pressed',x===b));up()})};
+ bind('[data-a]','area');bind('[data-m]','mins',1);bind('[data-n]','days',1);bind('[data-s]','slot',1);
+ el.querySelector('#act').oninput=e=>{A.act=e.target.value;up()};up();
+}
+const goalText=A=>A.act?`I will ${A.act.replace(/^i will /i,'')}${A.mins?` for ${A.mins} minutes`:''}${A.days?`, ${A.days} day${A.days>1?'s':''} a week`:''}${A.slot!=null?`, in the ${SLOTS[A.slot].toLowerCase()}`:''}.`:'';
+
+/* ---------- worksheet content ---------- */
+const WHEN=['When I wake up','Before bed','When pain flares','Before a hard talk','When I feel angry','In the waiting room','When I can\'t stop worrying'];
+const list=a=>(a&&a.length)?a.join(', '):'';
+const T=[
+{id:'stress',title:'My Stress Map',topic:'Stress',mins:6,blurb:'See where stress shows up in you, and pick a helper for each place.',steps:[
+ {s:0,t:'learn',h:'Stress shows up in 4 places',fig:stressFig,body:'<p>Some stress is OK. It can even make us stronger. But when stress stays on too long, it wears us down. It can make health problems like blood pressure, pain and sleep worse.</p><p>Stress shows up in your <b>body</b>, your <b>mind</b>, your <b>feelings</b>, and what you <b>do</b>. When you know where it shows up, you know where to help.</p>'},
+ {s:1,t:'sliders',h:'Check in',items:[['level','How much stress do you feel today?','None','The most ever']]},
+ {s:1,t:'pick',id:'signs',h:'Which of these do you notice in you?',groups:[['Body',['Headaches','Tight muscles','Upset stomach','Tired','Fast heartbeat','Trouble sleeping']],['Mind',['Worry','Hard to focus','Forgetful','Racing thoughts']],['Feelings',['Irritable','Sad','Nervous','Overwhelmed']],['Actions',['Eating more or less','Pulling away from people','Snapping at people','Smoking or drinking more']]]},
+ {s:2,t:'reflect',qs:[['hard','Where does stress hit you the hardest?',['My body','My sleep','My mood','How I act with people']],['helps','What already helps, even a little?',['Going for a walk','Prayer','Talking to someone','Music']]]},
+ {s:3,t:'custom',run:bellyTry},
+ {s:4,t:'pick',id:'helpers',h:'Pick a helper for each place',groups:[['Body',['Belly breathing','A short walk','Stretching','A warm shower']],['Mind',['Write my worries down','Talk it out','Grounding 5-4-3-2-1']],['Feelings',['Kind words to myself','Call someone I trust','Music I love']],['Actions',['One small step','Pause before I react','Make a simple plan']]]},
+ {s:4,t:'mine'}],
+ mine:A=>({title:'My Stress Signals',items:[['Stress today',A.level!=null?A.level+' out of 10':''],['Signs I notice',list(A.signs)],['Hits me hardest',A.hard],['Already helps',A.helps],['My helpers',list(A.helpers)]]})},
+
+{id:'breath',title:'Square Breathing',topic:'Stress',mins:3,blurb:'Use your breath to shift your body from stress to rest.',steps:[
+ {s:0,t:'learn',h:'Your breath is a remote control for stress',body:'<p>When we are stressed or in pain, we breathe fast and high in the chest. Sometimes we hold our breath.</p><p>Slow breathing low in the belly tells your brain: <b>I am safe</b>. Your heart slows down. Your muscles let go.</p><p>Put a hand on your belly. Let it rise when you breathe in.</p>'},
+ {s:1,t:'sliders',h:'Before you start',items:[['before','How stressed is your body right now?','Calm','Very stressed']]},
+ {s:3,t:'custom',run:squareTry},
+ {s:1,t:'sliders',h:'After',items:[['after','How stressed is your body now?','Calm','Very stressed']],cmp:['before','after']},
+ {s:2,t:'reflect',qs:[['felt','What did you notice in your body?',['My shoulders dropped','I feel calmer','It was hard to slow down','I feel sleepy']]]},
+ {s:4,t:'pick',id:'when',h:'When could square breathing help you?',groups:[['',WHEN]]},
+ {s:4,t:'mine'}],
+ mine:A=>({title:'My Breathing Plan',items:[['Seconds per side',(A.count||4)+''],['Before and after',A.before!=null&&A.after!=null?`${A.before} → ${A.after}`:''],['What I noticed',A.felt],['I will use it',list(A.when)]]})},
+
+{id:'think',title:'Thinking Traps',topic:'Thinking',mins:8,blurb:'Spot the traps your brain falls into, and talk back to them.',steps:[
+ {s:0,t:'learn',h:'All brains fall into thinking traps',fig:mapFig,body:'<p>Something happens. A thought pops up. The thought changes how we feel and what we do.</p><p>Many thoughts are not true. When a brain gets stuck in the same unhelpful thoughts, it can lead to feeling down, worried or stuck.</p><p>The good news: you can learn to spot a trap and talk back to it.</p>'},
+ {s:1,t:'custom',run:trapsTry},
+ {s:2,t:'reflect',qs:[['thought','Write a thought that keeps showing up for you',['I should be doing more','I always mess up','They think I\'m lazy']]]},
+ {s:3,t:'custom',run:couldTry},
+ {s:2,t:'reflect',qs:[['friend','What would you say to a good friend who had this thought?',['You\'re doing your best','One bad day doesn\'t make you bad']],['truer','Now write a truer, kinder thought for yourself',['I am learning','I can take one small step','Some days are hard, and that\'s OK']]]},
+ {s:4,t:'mine'}],
+ mine:A=>({title:'My Thought Toolkit',items:[['My usual traps',list(A.traps)],['Old thought',A.thought],['Could version',A.could&&A.could!==A.thought?A.could:''],['My truer thought',A.truer]]})},
+
+{id:'gate',title:'The Pain Gate',topic:'Pain',mins:6,blurb:'Learn what opens and closes your pain gate, and make your own list.',steps:[
+ {s:0,t:'learn',h:'Pain has a gate',body:'<p>We used to think pain was like a wire: hurt here, pain there. Now we know pain passes through a <b>gate</b> on its way to the brain.</p><p>Some things open the gate, so more pain gets through. Stress, poor sleep and fear of moving are big ones.</p><p>Other things close the gate: relaxing, pleasure, gentle movement, and time with people. You have more control than you might think.</p>'},
+ {s:1,t:'sliders',h:'Check in',items:[['pain','How much pain today?','None','Worst ever'],['way','How much does pain get in the way of life?','Not at all','Completely']]},
+ {s:3,t:'custom',run:gateTry},
+ {s:2,t:'reflect',qs:[['most','What opens your gate the most?',['Stress at home','Bad nights','Worrying about the future']],['add','Which gate-closer could you add this week?',['A 10-minute walk','Call my friend','Breathing before bed']]]},
+ {s:4,t:'mine'}],
+ mine:A=>({title:'My Pain Gate List',items:[['Pain today',A.pain!=null?A.pain+' out of 10':''],['Opens my gate',list(A.open)],['Closes my gate',list(A.close)],['Opens it most',A.most],['This week I will add',A.add]]})},
+
+{id:'ground',title:'Grounding 5-4-3-2-1',topic:'Pain',mins:4,blurb:'Pull your mind out of pain or worry and back to right now.',steps:[
+ {s:0,t:'learn',h:'Come back to right here, right now',body:'<p>Pain and stress can pull your attention like a whirlpool. Everything else fades away.</p><p>Grounding pulls your attention back to the world around you, using your 5 senses. It helps when you feel overwhelmed, numb, or stuck.</p><p>The pain may still be there. But it is not the only thing there.</p>'},
+ {s:1,t:'sliders',h:'Before you start',items:[['before','How stuck or overwhelmed do you feel?','Not at all','Very much']]},
+ {s:3,t:'custom',run:groundTry},
+ {s:1,t:'sliders',h:'After',items:[['after','How stuck or overwhelmed do you feel now?','Not at all','Very much']],cmp:['before','after']},
+ {s:4,t:'pick',id:'when',h:'When could grounding help you?',groups:[['',WHEN]]},
+ {s:4,t:'mine'}],
+ mine:A=>({title:'My Grounding Plan',items:[['Before and after',A.before!=null&&A.after!=null?`${A.before} → ${A.after}`:''],['I will use it',list(A.when)]]})},
+
+{id:'goal',title:'My SMART Goal',topic:'Goals',mins:5,blurb:'Turn a big goal into a small step you can really do this week.',steps:[
+ {s:0,t:'learn',h:'Big goals get done in small steps',body:'<p>"Get healthy" is too big. It is hard to start and hard to know when you are done.</p><p>A <b>SMART</b> goal is: <b>S</b>pecific (what exactly), <b>M</b>easurable (how much), <b>A</b>ttainable (small enough to do), <b>R</b>elevant (it matters to you), and <b>T</b>imed (when).</p><p>Small wins build big change.</p>'},
+ {s:3,t:'custom',run:smartTry},
+ {s:2,t:'reflect',qs:[['why','Why does this goal matter to you?',['To play with my grandkids','To feel stronger','For my family','To feel more in control']]]},
+ {s:1,t:'sliders',h:'How sure are you?',items:[['conf','How sure are you that you can do this?','Not sure','Totally sure']],tip:'conf'},
+ {s:4,t:'mine'}],
+ mine:A=>({title:'My Goal',items:[['My goal',goalText(A)],['Why it matters',A.why],['How sure I am',A.conf!=null?A.conf+' out of 10':'']]})}
+];
+const SOON=['Window of Tolerance','Fight, Flight, Freeze','Muscle Relaxation','Reverse the Cycle','Values Compass','Drop the Rope','Wise Mind','Self-Compassion','Sleep Wind-Down','Pain Pacing','Craving Plan (4 Ds)','Problem-Solving','Blood Pressure and Stress','Four Horsemen'];
+const FOCUS=[['Handle stress','Stress'],['Worry less','Thinking'],['Feel less down','Thinking'],['Handle pain','Pain'],['Sleep better','Stress'],['Change a habit','Goals'],['Care for my health','Goals']];
+
+/* ---------- views ---------- */
+let filter='All';
+function toolCard(t){const fav=S.fav.includes(t.id),sug=FOCUS.some(f=>S.focus.includes(f[0])&&f[1]===t.topic);
+ return `<article class="tool"><div class="ic">${IC[t.id==='think'?'think':t.id]}</div><button class="heart" data-fav="${t.id}" aria-pressed="${fav}" aria-label="Save ${t.title} to favorites">${HEART}</button>${sug?'<span class="sug">Fits your plan</span>':''}<h3>${t.title}</h3><div class="meta">${t.topic} · ${t.mins} min</div><p style="margin:0">${t.blurb}</p><button class="btn go" data-open="${t.id}">Start</button></article>`}
+function renderExplore(){
+ $('#filters').innerHTML=['All','Stress','Thinking','Pain','Goals'].map(f=>`<button class="chip" data-f="${f}" aria-pressed="${f===filter}">${f}</button>`).join('');
+ $('#toolGrid').innerHTML=T.filter(t=>filter==='All'||t.topic===filter).map(toolCard).join('');
+ $('#soon').innerHTML=SOON.map(s=>`<span>${s}</span>`).join('');
+}
+function cardHTML(id,del){const c=S.cards[id];if(!c)return'';return `<div class="pcard"><h4>${esc(c.title)}</h4><dl>${c.items.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl><div class="row" style="margin-top:12px"><button class="btn ghost" data-copy="${id}">Copy to share</button><button class="btn ghost" data-open="${id}">Open</button>${del?`<button class="btn ghost" data-del="${id}">Remove</button>`:''}</div></div>`}
+function todayItems(){const d=dIdx(new Date());return S.sched.filter(s=>s.days.includes(d)).sort((a,b)=>a.slot-b.slot)}
+function renderPlan(){
+ $('#focus').innerHTML=FOCUS.map(f=>`<button class="chip" data-focus="${f[0]}" aria-pressed="${S.focus.includes(f[0])}">${f[0]}</button>`).join('');
+ $('#why').value=S.why||'';
+ const k=dk(new Date()),it=todayItems();
+ $('#today').innerHTML=it.length?`<ul>${it.map(s=>{const t=T.find(x=>x.id===s.ws),d=!!S.done[k+'|'+s.id];return `<li><span><b>${SLOTS[s.slot]}</b> · ${t.title}${s.routine?` <span class="muted small">(${esc(s.routine)})</span>`:''}</span><span class="row"><button class="btn ghost" data-open="${t.id}">Start</button><button class="done-b" data-done="${s.id}" aria-pressed="${d}" aria-label="Mark done">✓</button></span></li>`}).join('')}</ul>`:'<p class="muted">Nothing planned for today. Add a tool to your week at the end of any worksheet.</p>';
+ const f=T.filter(t=>S.fav.includes(t.id));
+ $('#favs').innerHTML=f.length?`<div class="row">${f.map(t=>`<button class="btn ghost" data-open="${t.id}">${t.title} · ${t.mins} min</button>`).join('')}</div>`:'<p class="muted">Tap the heart on any tool to save it here.</p>';
+ const ids=Object.keys(S.cards);$('#mycards').innerHTML=ids.length?ids.map(i=>cardHTML(i,1)).join(''):'<p class="muted">Finish a worksheet to make your first card.</p>';
+}
+function renderWeek(){
+ const now=new Date(),mon=new Date(now);mon.setDate(now.getDate()-dIdx(now));const ti=dIdx(now),sn=slotNow();
+ const dates=DAYS.map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return d});
+ $('#week').innerHTML=`<thead><tr><th class="slot"></th>${dates.map((d,i)=>`<th class="${i===ti?'now':''}">${DAYS[i]}<br>${d.getDate()}</th>`).join('')}</tr></thead><tbody>${SLOTS.map((sl,si)=>`<tr><td class="slot">${sl}</td>${dates.map((d,di)=>`<td class="${di===ti&&si===sn?'now':''}">${S.sched.filter(s=>s.slot===si&&s.days.includes(di)).map(s=>{const t=T.find(x=>x.id===s.ws),dn=S.done[dk(d)+'|'+s.id];return `<button class="ev${dn?' d':''}" data-open="${t.id}">${dn?'✓ ':''}${t.title}</button>`}).join('')}</td>`).join('')}</tr>`).join('')}</tbody>`;
+ $('#schedList').innerHTML=S.sched.length?`<ul>${S.sched.map(s=>{const t=T.find(x=>x.id===s.ws);return `<li><span><b>${t.title}</b> · ${s.days.map(d=>DAYS[d]).join(', ')} · ${SLOTS[s.slot]}${s.routine?` · ${esc(s.routine)}`:''}</span><button class="btn ghost" data-unsched="${s.id}">Remove</button></li>`}).join('')}</ul>`:'<p class="muted">No tools scheduled yet.</p>';
+}
+function renderHelp(){const ids=Object.keys(S.cards);$('#helpCards').innerHTML=ids.length?ids.map(i=>cardHTML(i,0)).join(''):'<p class="muted">Your breathing, grounding and stress plans will show here once you make them.</p>'}
+
+/* ---------- worksheet engine ---------- */
+let cur=null,si=0;
+function openTool(id){cur=T.find(t=>t.id===id);if(!cur)return;si=0;S.ans[id]=S.ans[id]||{};if(location.hash==='#tool-'+id)route();else location.hash='tool-'+id}
+function renderTool(){
+ const t=cur,st=t.steps[si],A=S.ans[t.id];
+ $('#wsTitle').textContent=t.title;$('#wsMeta').textContent=`Step ${si+1} of ${t.steps.length} · about ${t.mins} min`;
+ $('#steps').innerHTML=STAGES.map((n,i)=>`<span class="${i===st.s?'on':i<st.s?'past':''}">${n}</span>`).join('');
+ const el=$('#stage');
+ if(st.t==='learn'){el.innerHTML=`<div class="qh"><h3>${st.h}</h3><button class="say" data-say aria-label="Read aloud">${SPK}</button></div><div class="learn"><div>${st.body}</div>${st.fig?`<div class="fig">${st.fig()}</div>`:''}</div>`;el.querySelector('[data-say]').onclick=()=>say(st.h+'. '+el.querySelector('.learn>div').textContent)}
+ else if(st.t==='sliders'){el.innerHTML=`<h3>${st.h}</h3>${st.items.map(([k,q,lo,hi])=>`<div class="sl"><div class="qh"><b>${q}</b><button class="say" data-q="${esc(q)}" aria-label="Read aloud">${SPK}</button></div><div class="val" id="v-${k}">${A[k]??'–'}</div><input type="range" min="0" max="10" value="${A[k]??5}" data-k="${k}" aria-label="${esc(q)}"><div class="ends"><span>0 ${lo}</span><span>10 ${hi}</span></div></div>`).join('')}<p class="delta" id="dl"></p>`;
+  const up=()=>{let m='';if(st.cmp&&A[st.cmp[0]]!=null&&A[st.cmp[1]]!=null){const d=A[st.cmp[0]]-A[st.cmp[1]];m=d>0?`Down ${d} point${d>1?'s':''} from before. Your body noticed.`:d===0?'Same as before. That\'s OK, skills get stronger with practice.':'A bit higher than before. That happens. Try again later, or try grounding.'}
+   if(st.tip&&A[st.tip]!=null)m=A[st.tip]<7?'Tip: go back and make the goal a little smaller until you feel 7 or more.':'Great. A goal you believe in is a goal you can do.';el.querySelector('#dl').textContent=m};
+  el.querySelectorAll('[data-k]').forEach(r=>{r.oninput=()=>{A[r.dataset.k]=+r.value;el.querySelector('#v-'+r.dataset.k).textContent=r.value;save();up()}});up()}
+ else if(st.t==='pick'){const sel=A[st.id]=A[st.id]||[];el.innerHTML=`<div class="qh"><h3>${st.h}</h3><button class="say" data-q="${esc(st.h)}" aria-label="Read aloud">${SPK}</button></div><p class="small muted">Tap all that fit. Tap again to undo.</p>${st.groups.map(([g,o])=>`<div class="grp">${g?`<b>${g}</b>`:''}<div class="row">${o.map(x=>`<button class="chip" data-p="${esc(x)}" aria-pressed="${sel.includes(x)}">${esc(x)}</button>`).join('')}</div></div>`).join('')}`;
+  el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const v=b.dataset.p,on=!A[st.id].includes(v);A[st.id]=on?[...A[st.id],v]:A[st.id].filter(x=>x!==v);b.setAttribute('aria-pressed',on);save()})}
+ else if(st.t==='reflect'){el.innerHTML=`<h3>Take a moment to reflect</h3><p class="small muted">There are no wrong answers. A few words is enough. Tap an example to use it.</p>${st.qs.map(([k,q,ex])=>`<div class="qh" style="margin-top:14px"><label for="r-${k}"><b>${q}</b></label><button class="say" data-q="${esc(q)}" aria-label="Read aloud">${SPK}</button></div><textarea id="r-${k}" data-r="${k}">${esc(A[k]||'')}</textarea><div class="row ex">${ex.map(e=>`<button class="chip" data-ex="${k}" data-v="${esc(e)}">${esc(e)}</button>`).join('')}</div>`).join('')}`;
+  el.querySelectorAll('[data-r]').forEach(x=>x.oninput=()=>{A[x.dataset.r]=x.value;save()});
+  el.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const ta=el.querySelector('#r-'+b.dataset.ex);ta.value=b.dataset.v;A[b.dataset.ex]=b.dataset.v;save()})}
+ else if(st.t==='custom'){st.run(el,A)}
+ else if(st.t==='mine'){const c=t.mine(A);c.items=c.items.filter(i=>i[1]);const sc=S.sched.find(s=>s.ws===t.id);const days=sc?sc.days:[],slot=sc?sc.slot:(A.slot??0);
+  el.innerHTML=`<h3>Here's your card</h3><div class="learn"><div class="pcard"><h4>${esc(c.title)}</h4><dl>${c.items.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')||'<dd class="muted">Go back and add a few answers to fill your card.</dd>'}</dl></div>
+  <div><div class="row"><button class="btn" id="saveC">Save to my plan</button><button class="chip" id="favC" aria-pressed="${S.fav.includes(t.id)}">${HEART} Favorite</button></div>
+  <h3 style="margin-top:20px">Add to my week</h3><div class="grp"><b>Which days?</b><div class="row">${DAYS.map((d,i)=>`<button class="chip" data-d="${i}" aria-pressed="${days.includes(i)}">${d}</button>`).join('')}</div></div>
+  <div class="grp"><b>What time of day?</b><div class="row">${SLOTS.map((s,i)=>`<button class="chip" data-sl="${i}" aria-pressed="${slot==i}">${s}</button>`).join('')}</div></div>
+  <div class="grp"><label for="rt"><b>Link it to something you already do (optional)</b></label><select class="txt" id="rt"><option value="">Choose…</option>${['After breakfast','When I take my pills','After brushing my teeth','Before bed','On my lunch break'].map(o=>`<option ${sc&&sc.routine===o?'selected':''}>${o}</option>`).join('')}</select></div>
+  <button class="btn coral" id="schedC">Add to my week</button></div></div>`;
+  let dd=[...days],ss=slot;
+  el.querySelector('#saveC').onclick=()=>{S.cards[t.id]=c;save();toast('Saved to My plan')};
+  el.querySelector('#favC').onclick=e=>{toggleFav(t.id);e.currentTarget.setAttribute('aria-pressed',S.fav.includes(t.id))};
+  el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const i=+b.dataset.d;dd=dd.includes(i)?dd.filter(x=>x!==i):[...dd,i].sort();b.setAttribute('aria-pressed',dd.includes(i))});
+  el.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{ss=+b.dataset.sl;el.querySelectorAll('[data-sl]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  el.querySelector('#schedC').onclick=()=>{if(!dd.length){toast('Pick at least one day');return}S.sched=S.sched.filter(s=>s.ws!==t.id);S.sched.push({id:t.id+'-'+Date.now(),ws:t.id,days:dd,slot:ss,routine:el.querySelector('#rt').value});if(!S.cards[t.id])S.cards[t.id]=c;save();toast('Added to your week');checkRemind()}}
+ el.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>say(b.dataset.q));
+ $('#prev').style.visibility=si?'visible':'hidden';
+ $('#next').textContent=si===t.steps.length-1?'Finish':'Next';
+}
+function toggleFav(id){S.fav=S.fav.includes(id)?S.fav.filter(x=>x!==id):[...S.fav,id];save();toast(S.fav.includes(id)?'Added to favorites':'Removed from favorites')}
+
+/* ---------- routing, reminders, events ---------- */
+function route(){
+ let h=location.hash.slice(1)||'explore';
+ if(h.startsWith('tool-')){const id=h.slice(5);if(!cur||cur.id!==id){cur=T.find(t=>t.id===id);si=0;if(cur)S.ans[id]=S.ans[id]||{}}if(!cur)h='explore'}
+ const v=h.startsWith('tool-')?'tool':h;
+ document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+ if(!document.querySelector('.view.on')){$('#v-explore').classList.add('on')}
+ document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v)||a.removeAttribute('aria-current'));
+ document.querySelectorAll('#nav a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(v==='explore')renderExplore();if(v==='plan')renderPlan();if(v==='calendar')renderWeek();if(v==='help-now')renderHelp();if(v==='tool')renderTool();
+ window.scrollTo(0,0);
+}
+let snoozed=false,remindTool=null;
+function checkRemind(){
+ if(snoozed){$('#remind').classList.remove('on');return}
+ const k=dk(new Date()),sn=slotNow(),due=todayItems().find(s=>s.slot<=sn&&!S.done[k+'|'+s.id]);
+ if(!due){$('#remind').classList.remove('on');return}
+ const t=T.find(x=>x.id===due.ws);remindTool=t.id;
+ $('#remindTxt').textContent=`Time for ${t.title} (${t.mins} min)${due.routine?', '+due.routine.toLowerCase():''}.`;$('#remind').classList.add('on');
+}
+$('#remindGo').onclick=()=>{snoozed=true;checkRemind();openTool(remindTool)};
+$('#remindLater').onclick=()=>{snoozed=true;checkRemind();setTimeout(()=>{snoozed=false;checkRemind()},30*60000)};
+$('#prev').onclick=()=>{if(si>0){si--;renderTool();window.scrollTo(0,0)}};
+$('#next').onclick=()=>{if(si<cur.steps.length-1){si++;renderTool();window.scrollTo(0,0)}else{if(!S.cards[cur.id]){const c=cur.mine(S.ans[cur.id]);c.items=c.items.filter(i=>i[1]);S.cards[cur.id]=c;save()}toast('Nice work. Your card is in My plan.');cur=null;location.hash='plan'}};
+$('#backAll').onclick=()=>{location.hash='explore'};
+$('#why').oninput=e=>{S.why=e.target.value;save()};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.open){openTool(b.dataset.open);return}
+ if(b.dataset.fav){toggleFav(b.dataset.fav);renderExplore();return}
+ if(b.dataset.f){filter=b.dataset.f;renderExplore();return}
+ if(b.dataset.focus){const f=b.dataset.focus;S.focus=S.focus.includes(f)?S.focus.filter(x=>x!==f):[...S.focus,f].slice(-2);save();renderPlan();return}
+ if(b.dataset.done){const key=dk(new Date())+'|'+b.dataset.done;S.done[key]=!S.done[key];save();renderPlan();checkRemind();if(S.done[key])toast('Done. Well done for showing up.');return}
+ if(b.dataset.del){delete S.cards[b.dataset.del];save();renderPlan();return}
+ if(b.dataset.unsched){S.sched=S.sched.filter(s=>s.id!==b.dataset.unsched);save();renderWeek();checkRemind();return}
+ if(b.dataset.copy){const c=S.cards[b.dataset.copy];const txt=c.title+'\n'+c.items.map(([k,v])=>k+': '+v).join('\n');try{navigator.clipboard.writeText(txt).then(()=>toast('Copied. Paste it in a message to your care team.'),()=>toast('Copy is not available here'))}catch(err){toast('Copy is not available here')}}
+});
+addEventListener('hashchange',route);
+route();checkRemind();setInterval(checkRemind,60000);
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;const s=$('#install');s.innerHTML='<button class="btn" id="inst" style="margin:0 0 12px">Install MindTools on this device</button><br>';$('#inst').onclick=()=>{deferred.prompt();deferred=null;s.innerHTML=''}});
+}
+</script>
+</body>
+</html>
